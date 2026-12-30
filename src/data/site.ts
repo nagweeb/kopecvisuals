@@ -14,3 +14,5 @@ export const site = {
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 export const url = (path = '/') => `${base}${path}`;
 export const photo = (id: string, side: 640 | 1200 | 2000) => url(`/photos/${id}-${side}.webp`);
+/** How wide a photo is at each size, so the browser can pick the right one. */
+export const srcset = (p: { id: string; w: number; h: number }, sides: (640 | 1200 | 2000)[] = [640, 1200, 2000]) => sides.map((s) => `${photo(p.id, s)} ${Math.round(p.w * Math.min(1, s / Math.max(p.w, p.h)))}w`).join(', ');

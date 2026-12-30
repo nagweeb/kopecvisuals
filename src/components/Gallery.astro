@@ -1,27 +1,33 @@
 ---
 import Base from '../layouts/Base.astro';
 import Wall from './Wall.astro';
-import { sets, type Photo } from '../data/photos';
+import Viewer from './Viewer.astro';
+import { sets, type Group } from '../data/photos';
 import { site, url, photo } from '../data/site';
-interface Props { title: string; heading: string; intro: string; description: string; photos: Photo[]; slug?: string }
-const { title, heading, intro, description, photos, slug = '' } = Astro.props;
+interface Props { title: string; heading: string; intro: string; description: string; groups: Group[]; slug?: string }
+const { title, heading, intro, description, groups, slug = '' } = Astro.props;
+const photos = groups.flatMap((g) => g.photos), key = (name: string) => name.toLowerCase().replace(/[^a-z]+/g, '-');
 const abs = (path: string) => new URL(path, Astro.site).href;
-const tabs = [{ slug: '', short: 'All' }, ...sets], to = (s: string) => url(s ? `/gallery/${s}/` : '/gallery/');
+const tabs = [{ slug: '', short: 'Highlights' }, ...sets], to = (s: string) => url(s ? `/gallery/${s}/` : '/gallery/');
 const schema = { '@context': 'https://schema.org', '@type': 'ImageGallery', name: heading, url: abs(to(slug)), image: photos.map((p) => ({ '@type': 'ImageObject', contentUrl: abs(photo(p.id, 2000)), description: p.alt, creator: { '@type': 'Person', name: site.person }, creditText: site.name, copyrightNotice: site.person, acquireLicensePage: abs(url('/contact/')) })) };
 ---
 <Base title={title} description={description} schema={schema}>
-  <div class="page wrap">
+  <div class="page wrap" style="padding-bottom:96px">
     <header><h1>{heading}</h1><p class="lede">{intro}</p></header>
     <nav class="tabs" aria-label="Gallery"><ul>{tabs.map((t) => <li><a href={to(t.slug)} aria-current={t.slug === slug ? 'page' : undefined}>{t.short}</a></li>)}</ul></nav>
-    <Wall photos={photos} />
-    <section class="ask"><h2>Want photos like these?</h2><a class="btn full" href={`${url('/contact/')}${slug ? `?for=${slug}` : ''}`}>Contact me</a></section>
+    {slug === 'sports' && <nav class="jump" aria-label="Sports"><ul>{groups.map((g) => <li><a href={`#${key(g.name)}`}>{g.name} <span>{g.photos.length}</span></a></li>)}</ul></nav>}
+    {groups.map((g, i) => <section class="group" id={groups.length > 1 ? key(g.name) : undefined}>{groups.length > 1 && <h2>{g.name}</h2>}<Wall photos={g.photos} first={i === 0} /></section>)}
+    <Viewer />
   </div>
+  <section class="band"><div class="wrap"><h2>Want photos like these?</h2><a class="btn full" href={`${url('/contact/')}${slug ? `?for=${slug}` : ''}`}>Contact me</a></div></section>
 </Base>
 <style>
   header { display: grid; gap: 20px; }
   .tabs { margin: 40px calc(var(--edge) * -1) 24px; overflow-x: auto; scrollbar-width: none; } .tabs ul { display: flex; gap: 8px; width: max-content; padding: 4px var(--edge); }
   .tabs a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; font-size: .9375rem; font-weight: 600; text-decoration: none; border: 1px solid var(--edge-line); transition: border-color var(--fast), background-color var(--fast); }
-  .tabs a:hover { border-color: var(--white); } .tabs a[aria-current] { background: var(--white); border-color: var(--white); color: var(--night); }
-  .ask { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 28px; margin-top: 112px; }
-  @media (max-width: 480px) { .tabs ul { gap: 6px; } .tabs a { padding: 0 12px; } }
+  .tabs a:hover { border-color: var(--white); } .tabs a[aria-current] { background: var(--red); border-color: var(--red); }
+  .jump ul { display: flex; flex-wrap: wrap; gap: 0 28px; } .jump a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-weight: 600; text-decoration: none; } .jump a:hover { text-decoration: underline; text-underline-offset: 6px; } .jump span { color: var(--soft); font-weight: 400; font-variant-numeric: tabular-nums; }
+  .group { scroll-margin-top: 24px; } .group h2 { font-size: clamp(1.375rem, 2.2vw, 2rem); margin: 40px 0 16px; } .group + .group h2 { margin-top: 72px; }
+  /* Phones: two by two, so no tab hides off the side. */
+  @media (max-width: 520px) { .tabs { margin-inline: 0; } .tabs ul { display: grid; grid-template-columns: 1fr 1fr; width: auto; padding: 0; } .tabs a { display: flex; justify-content: center; padding: 0 8px; } }
 </style>

@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import { sets } from '../data/photos';
-import { site, url, photo } from '../data/site';
+import { site, url, photo, srcset } from '../data/site';
 const home = new URL(url('/'), Astro.site).href;
 const schema = { '@context': 'https://schema.org', '@graph': [
   { '@type': 'WebSite', name: site.name, url: home },
@@ -9,9 +9,9 @@ const schema = { '@context': 'https://schema.org', '@graph': [
 ] };
 ---
 <Base title="Kopec Visuals | Photographer and videographer in the DMV" schema={schema} home>
-  <link slot="head" rel="preload" as="image" href={url('/hero-1600.webp')} imagesrcset={`${url('/hero-900.webp')} 900w, ${url('/hero-1600.webp')} 1600w`} imagesizes="(max-width: 760px) 160vw, 105svh" />
+  <link slot="head" rel="preload" as="image" href={url('/hero-1350.webp')} imagesrcset={`${url('/hero-800.webp')} 800w, ${url('/hero-1350.webp')} 1350w`} imagesizes="(max-width: 760px) 235vw, 145svh" />
   <section class="hero">
-    <div class="shot"><img src={url('/hero-1600.webp')} srcset={`${url('/hero-900.webp')} 900w, ${url('/hero-1600.webp')} 1600w`} sizes="(max-width: 760px) 160vw, 105svh" alt="Football player looking straight out of a white helmet, photographed in black and white" width="1600" height="2133" fetchpriority="high" /></div>
+    <div class="shot"><img src={url('/hero-1350.webp')} srcset={`${url('/hero-800.webp')} 800w, ${url('/hero-1350.webp')} 1350w`} sizes="(max-width: 760px) 235vw, 145svh" alt="Football player in a white helmet and jersey looking down through the visor" width="1353" height="1140" fetchpriority="high" /></div>
     <div class="say">
       <h1><span>Kopec</span> <span>Visuals</span></h1>
       <p>Photography & film</p>
@@ -23,56 +23,55 @@ const schema = { '@context': 'https://schema.org', '@graph': [
     <h2 class="sr" id="work">Portfolio</h2>
     <ul>{sets.map((s) => (
       <li><a href={url(`/gallery/${s.slug}/`)}>
-        <img src={photo(s.cover, 1200)} srcset={`${photo(s.cover, 640)} 480w, ${photo(s.cover, 1200)} 900w, ${photo(s.cover, 2000)} 1500w`} sizes="(max-width: 760px) 100vw, (max-width: 1400px) 42vw, 36vw" alt="" style={`object-position:${s.at}`} width="900" height="1200" loading="lazy" decoding="async" />
+        <img src={photo(s.cover.id, 1200)} srcset={srcset(s.cover)} sizes="(max-width: 760px) 100vw, 34vw" alt="" style={`object-position:${s.at}`} width={s.cover.w} height={s.cover.h} loading="lazy" decoding="async" />
         <h3>{s.name}</h3>
       </a></li>
     ))}</ul>
   </section>
 
-  <section class="who wrap">
-    <img src={url('/logan-1000.webp')} srcset={`${url('/logan-560.webp')} 560w, ${url('/logan-1000.webp')} 1000w`} sizes="(max-width: 760px) 100vw, 36vw" alt="Logan Kopec walking through a dark gym with a camera in hand" width="1000" height="1250" loading="lazy" decoding="async" />
+  <section class="light"><div class="who wrap">
+    <img src={url('/logan-camera-1000.webp')} srcset={`${url('/logan-camera-560.webp')} 560w, ${url('/logan-camera-1000.webp')} 1000w`} sizes="(max-width: 760px) 100vw, 36vw" alt="Logan Kopec in a dark gym with a camera in one hand" width="1000" height="1250" loading="lazy" decoding="async" />
     <div>
       <h2>Hi, I’m Logan</h2>
       <p class="lede">I’m a young, self-taught photographer and videographer with a passion for capturing the moments that often go unnoticed.</p>
       <a class="more" href={url('/about/')}>More about me and what I shoot</a>
     </div>
-  </section>
+  </div></section>
 
-  <section class="ask wrap">
-    <h2>Have a game, a story or an event coming up?</h2>
-    <p class="lede">I work in DC, Maryland and Virginia.</p>
+  <section class="band"><div class="wrap">
+    <div><h2>Have a game, a story or an event coming up?</h2><p>I work in DC, Maryland and Virginia.</p></div>
     <a class="btn full" href={url('/contact/')}>Contact me</a>
-  </section>
+  </div></section>
 </Base>
 <style>
   .hero { background: var(--night); position: relative; height: 100svh; min-height: 600px; max-height: 1200px; overflow: hidden; display: grid; align-items: end; isolation: isolate; }
-  /* The photo hangs from the top of the helmet and is sized so the chin ends where the name begins. "Lighten" hides the edge of the photo. */
-  .shot { --top: 48px; --w: clamp(380px, (100svh - 8vw - 205px) / .62, 1240px); position: absolute; z-index: -1; left: 50%; top: var(--top); width: var(--w); transform: translate(-51.700%, -30.200%); mix-blend-mode: lighten; mask: linear-gradient(90deg, transparent, #000 24%, #000 74%, transparent 88%) intersect, linear-gradient(#000 67%, transparent 81%); }
+  /* The photo is sized so the chin of the helmet ends just above the name. Its black is already the navy of the page; the mask fades the rest. */
+  .shot { --top: 60px; --start: 0%; --left: 16%; --w: clamp(420px, (100svh - 8vw - 300px) / .413, 1700px); position: absolute; z-index: -1; left: 50%; top: var(--top); width: var(--w); transform: translate(-52.800%, -15.400%); mask: linear-gradient(90deg, transparent var(--start), #000 var(--left), #000 78%, transparent) intersect, linear-gradient(transparent, #000 12%, #000 55%, transparent 71%); }
   .shot img { width: 100%; animation: lights 900ms linear both; }
   /* Field lights coming on. The photo is never fully dark, so nothing is hidden if this is skipped. */
-  @keyframes lights { 0% { filter: brightness(.3); } 12% { filter: brightness(.72); } 20% { filter: brightness(.42); } 46% { filter: brightness(.55); } 60% { filter: brightness(1.12); } 100% { filter: brightness(1); } }
+  @keyframes lights { 0% { opacity: .25; } 12% { opacity: .7; } 20% { opacity: .38; } 46% { opacity: .5; } 60% { opacity: 1; } 100% { opacity: 1; } }
   .say { display: grid; justify-items: center; text-align: center; padding: 0 var(--edge) clamp(32px, 6svh, 64px); text-transform: uppercase; }
   h1 { font-size: min(8.8vw, 17svh, 10rem); font-stretch: 122%; font-weight: 800; line-height: .9; letter-spacing: -.03em; white-space: nowrap; }
   .say p { margin: clamp(12px, 2svh, 20px) 0 clamp(18px, 3svh, 28px); font-size: clamp(1.0625rem, 1.5vw, 1.375rem); font-stretch: 112%; letter-spacing: .02em; line-height: 1.3; }
 
-  .three ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
-  .three a { position: relative; display: block; height: clamp(480px, 88svh, 900px); overflow: hidden; text-decoration: none; }
+  /* Three tabs: one red, one white, one blue. */
+  .three ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .three a { --bar: 96px; position: relative; display: grid; grid-template-rows: minmax(0, 1fr) var(--bar); height: clamp(520px, 92svh, 960px); overflow: hidden; text-decoration: none; }
   .three img { width: 100%; height: 100%; object-fit: cover; transition: transform 700ms var(--ease); }
-  .three a::before { content: ''; position: absolute; inset: 0; z-index: 1; background: linear-gradient(transparent 52%, rgb(0 0 0 / .82)); }
-  .three a::after { content: ''; position: absolute; inset: 16px; z-index: 2; border: 2px solid var(--white); opacity: 0; transition: opacity var(--fast); }
-  .three a:hover::after, .three a:focus-visible::after { opacity: 1; } .three a:focus-visible { outline: 0; } .three a:hover img { transform: scale(1.025); }
-  .three h3 { position: absolute; z-index: 2; inset: auto 36px 36px; font-size: clamp(1.625rem, 2.5vw, 2.75rem); line-height: 1.04; letter-spacing: -.02em; }
+  .three a::after { content: ''; position: absolute; inset: 16px 16px calc(var(--bar) + 16px); border: 2px solid var(--white); opacity: 0; transition: opacity var(--fast); }
+  .three a:hover::after, .three a:focus-visible::after { opacity: 1; } .three a:focus-visible { outline: 0; } .three a:focus-visible::after { box-shadow: 0 0 0 2px var(--night), inset 0 0 0 2px var(--night); } .three a:hover img { transform: scale(1.025); }
+  .three h3 { position: relative; z-index: 1; display: flex; align-items: center; padding: 0 clamp(20px, 2.500vw, 40px); background: var(--red); font-size: clamp(1.25rem, 2.1vw, 2.25rem); line-height: 1.04; letter-spacing: -.02em; }
+  .three li:nth-child(2) h3 { background: var(--white); color: var(--night); } .three li:nth-child(3) h3 { background: var(--blue); }
 
-  .who { display: grid; grid-template-columns: 5fr 7fr; gap: clamp(32px, 7vw, 128px); align-items: center; padding-top: clamp(80px, 11vw, 160px); }
+  .who { display: grid; grid-template-columns: 5fr 7fr; gap: clamp(32px, 7vw, 128px); align-items: center; padding-block: clamp(72px, 9vw, 136px); }
   .who img { width: 100%; } .who div { display: grid; gap: 24px; justify-items: start; }
   .more { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; text-underline-offset: 6px; text-decoration-thickness: 1px; } .more:hover { text-decoration-thickness: 2px; }
-  .ask { padding-block: clamp(96px, 13vw, 192px); display: grid; gap: 36px; justify-items: start; } .ask h2 { font-size: clamp(2.25rem, 6vw, 5.5rem); max-width: 17ch; }
 
   @media (max-width: 760px) {
-    .shot { --top: clamp(72px, 13svh, 130px); --w: min(160vw, (100svh - 30vw - 262px) / .62); } h1 { font-size: min(16.500vw, 12svh); } h1 span { display: block; }
-    .three ul { grid-template-columns: minmax(0, 1fr); } .three a { height: 62svh; min-height: 380px; } .three h3 { inset: auto 20px 24px; font-size: 1.875rem; } .three a::after { inset: 8px; }
-    .who { grid-template-columns: minmax(0, 1fr); padding-top: 72px; } .who img { aspect-ratio: 1; object-fit: cover; object-position: 50% 0; }
+    .shot { --top: clamp(72px, 13svh, 120px); --w: min(235vw, (100svh - 30vw - 290px) / .413); } h1 { font-size: min(16.500vw, 12svh); } h1 span { display: block; }
+    .three ul { grid-template-columns: minmax(0, 1fr); } .three a { --bar: 72px; height: 72svh; min-height: 420px; } .three h3 { font-size: 1.5rem; }
+    .who { grid-template-columns: minmax(0, 1fr); }
   }
   /* A phone on its side: name on the left, helmet on the right. */
-  @media (max-height: 520px) and (min-width: 560px) { .hero { min-height: 340px; } .shot { --top: 64px; --w: 520px; left: 76%; } .say { justify-items: start; text-align: left; padding-bottom: 28px; } h1 { font-size: min(6vw, 17svh); } h1 span { display: inline; } .three a { height: 100svh; min-height: 340px; } }
+  @media (max-height: 520px) and (min-width: 560px) { .hero { min-height: 340px; } .shot { --top: 60px; --w: 640px; --start: 21%; --left: 38%; left: 78%; } .say { justify-items: start; text-align: left; padding-bottom: 28px; } h1 { font-size: min(6vw, 17svh); } h1 span { display: inline; } .three a { height: 100svh; min-height: 340px; } }
 </style>

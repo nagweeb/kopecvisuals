@@ -1,7 +1,7 @@
 // Pictures of every page at several sizes: node scripts/look.mjs
 import { chromium } from 'playwright-core'; import { mkdirSync } from 'node:fs'; import { serve } from './serve.mjs';
 mkdirSync('qa', { recursive: true }); const base = process.env.BASE_PATH ? `${process.env.BASE_PATH}/` : '/', site = await serve('dist', base), b = await chromium.launch({ channel: 'chrome', headless: true });
-const only = process.argv.slice(2), pages = { home: '', gallery: 'gallery/', news: 'gallery/photojournalism/', events: 'gallery/events/', sports: 'gallery/sports/', about: 'about/', contact: 'contact/?for=sports', photo: 'gallery/photojournalism/#news-01' };
+const only = process.argv.slice(2), pages = { home: '', gallery: 'gallery/', news: 'gallery/photojournalism/', events: 'gallery/events/', sports: 'gallery/sports/', about: 'about/', contact: 'contact/?for=sports', photo: 'gallery/photojournalism/#news-0158' };
 const jobs = Object.entries(pages).filter(([k]) => !only.length || only.includes(k)).flatMap(([k, p]) => [['d', 1440, 900], ['m', 390, 844]].map((s) => [k, p, ...s]));
 if (!only.length || only.includes('home')) for (const [w, h] of [[1920, 1080], [1366, 650], [768, 1024], [844, 390], [360, 640]]) jobs.push(['fold', '', String(w), w, h]);
 const run = async () => { for (let j; (j = jobs.shift()); ) { const [k, path, tag, width, height] = j, c = await b.newContext({ viewport: { width, height }, isMobile: width < 500, hasTouch: width < 500 }), p = await c.newPage(); const errs = []; p.on('console', (m) => m.type() === 'error' && errs.push(m.text())); p.on('pageerror', (e) => errs.push(e.message)); p.on('response', (r) => r.status() >= 400 && errs.push(`${r.status()} ${r.url()}`));

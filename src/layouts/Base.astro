@@ -18,14 +18,14 @@ const nav = [['Gallery', '/gallery/'], ['About', '/about/'], ['Contact', '/conta
     {(!site.live || hide) && <meta name="robots" content="noindex, nofollow" />}
     <link rel="canonical" href={canonical} />
     <link rel="icon" href={url('/favicon.svg')} type="image/svg+xml" />
-    <meta name="theme-color" content="#0b0b0b" />
+    <meta name="theme-color" content="#0a1b4a" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={site.name} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={new URL(url('/og.jpg'), Astro.site)} />
-    <meta property="og:image:alt" content="Football player in a white helmet above the words Kopec Visuals" />
+    <meta property="og:image:alt" content="Football player in a white helmet and jersey above the words Kopec Visuals" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="preload" href={font} as="font" type="font/woff2" crossorigin />
     <slot name="head" />

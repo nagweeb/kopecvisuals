@@ -1,0 +1,21 @@
+---
+/** The full-screen photo viewer. One per page, it works with every photo on it. */
+---
+<dialog class="view" aria-label="Photo">
+  <figure><img alt="" /><figcaption><span data-cap></span><span data-count></span></figcaption></figure>
+  <button type="button" class="x" data-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19" /></svg></button>
+  <button type="button" class="prev" data-step="-1" aria-label="Previous photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8" /></svg></button>
+  <button type="button" class="next" data-step="1" aria-label="Next photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 4 8 8-8 8" /></svg></button>
+  <p class="sr" aria-live="polite" data-say></p>
+</dialog>
+<script>import '../scripts/view';</script>
+<style>
+  .view { width: 100%; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: var(--night); color: var(--white); overflow: hidden; overscroll-behavior: contain; touch-action: pan-y pinch-zoom; } .view::backdrop { background: var(--night); }
+  .view[open] { animation: in 200ms var(--ease); } @keyframes in { from { opacity: 0; } }
+  figure { height: 100%; display: grid; grid-template-rows: minmax(0, 1fr) auto; padding: 24px 88px 0; } figure img { width: 100%; height: 100%; object-fit: contain; min-height: 0; background: center / contain no-repeat; }
+  figcaption { display: flex; justify-content: space-between; gap: 24px; padding: 16px 0 max(20px, env(safe-area-inset-bottom)); font-size: .9375rem; line-height: 1.4; } [data-count] { color: var(--soft); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .view button { position: absolute; width: 56px; height: 56px; display: grid; place-items: center; } .view svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 2; }
+  .view button:hover { background: var(--white); color: var(--night); } .view button:focus-visible { outline-offset: -4px; } .x { right: 16px; top: 16px; } .prev { left: 16px; top: calc(50% - 28px); } .next { right: 16px; top: calc(50% - 28px); }
+  @media (max-width: 760px) { figure { padding: 72px 0 72px; } figcaption { padding: 12px 20px 0; } .x { right: 8px; top: 8px; } .prev, .next { top: auto; bottom: max(8px, env(safe-area-inset-bottom)); } .prev { left: 8px; } .next { right: 8px; } }
+  @media (max-width: 760px) and (orientation: portrait) { figure img { object-position: 50% 50%; } }
+</style>

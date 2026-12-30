@@ -1,40 +1,27 @@
 ---
-/** Rows of photos at their own shape. Every photo in a row has the same height and nothing is cropped. */
+/** Rows of photos at their own shape. Every row fills the width and nothing is cropped. */
 import type { Photo } from '../data/photos';
-import { photo } from '../data/site';
-interface Props { photos: Photo[] }
-const { photos } = Astro.props;
+import { photo, srcset } from '../data/site';
+interface Props { photos: Photo[]; first?: boolean }
+const { photos, first = false } = Astro.props;
+// Splits the photos into rows of about the same height, without changing their order.
+const ratio = photos.map((p) => p.w / p.h), best: [cost: number, from: number][] = [[0, 0]];
+for (let end = 1; end <= photos.length; end++) { best[end] = [Infinity, 0]; for (let from = end - 1, sum = 0; from >= 0 && end - from < 8; from--) { sum += ratio[from]; const cost = best[from][0] + (3.3 / sum - 1) ** 2; if (cost < best[end][0]) best[end] = [cost, from]; } }
+const row: { n: number; s: number }[] = []; for (let end = photos.length; end > 0; end = best[end][1]) { const from = best[end][1], s = ratio.slice(from, end).reduce((a, b) => a + b, 0); for (let i = from; i < end; i++) row[i] = { n: end - from, s }; }
 // On phones tall photos sit in pairs. With an odd number, the last one takes a full row.
 const tall = photos.filter((p) => p.w <= p.h), solo = tall.length % 2 ? tall.at(-1)!.id : null;
 ---
 <ul class="wall">
-  {photos.map((p, i) => { const r = p.w / p.h, at = (side: number) => Math.round(side * Math.min(1, r)); return (
-    <li class:list={{ wide: r > 1, solo: p.id === solo }} style={`--r:${r.toFixed(4)}`}><a href={photo(p.id, 2000)} data-photo={p.id} data-note={p.note} data-w={p.w} data-h={p.h}>
-      <img src={photo(p.id, 1200)} srcset={`${photo(p.id, 640)} ${at(640)}w, ${photo(p.id, 1200)} ${at(1200)}w`} sizes={r > 1 || p.id === solo ? '(max-width: 760px) 100vw, 48vw' : '(max-width: 760px) 50vw, 27vw'} alt={p.alt} width={p.w} height={p.h} loading={i < 4 ? 'eager' : 'lazy'} decoding="async" />
+  {photos.map((p, i) => { const wide = p.w > p.h || p.id === solo; return (
+    <li class:list={{ wide: p.w > p.h, solo: p.id === solo }} style={`--r:${ratio[i].toFixed(4)};--s:${row[i].s.toFixed(4)};--n:${row[i].n}`}><a href={photo(p.id, 2000)} data-photo={p.id} data-note={p.note} data-w={p.w} data-h={p.h}>
+      <img src={photo(p.id, 1200)} srcset={srcset(p, [640, 1200])} sizes={`(max-width: 760px) ${wide ? 100 : 50}vw, ${Math.ceil(100 * ratio[i] / row[i].s)}vw`} alt={p.alt} width={p.w} height={p.h} loading={first && i < 4 ? 'eager' : 'lazy'} decoding="async" />
     </a></li>); })}
 </ul>
-<dialog class="view" aria-label="Photo">
-  <figure><img alt="" /><figcaption><span data-cap></span><span data-count></span></figcaption></figure>
-  <button type="button" class="x" data-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19" /></svg></button>
-  <button type="button" class="prev" data-step="-1" aria-label="Previous photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8" /></svg></button>
-  <button type="button" class="next" data-step="1" aria-label="Next photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 4 8 8-8 8" /></svg></button>
-  <p class="sr" aria-live="polite" data-say></p>
-</dialog>
-<script>import '../scripts/view';</script>
 <style>
-  .wall { --h: clamp(240px, 27vw, 460px); display: flex; flex-wrap: wrap; gap: 6px; }
-  .wall li { flex: var(--r) 1 calc(var(--r) * var(--h)); max-width: calc(var(--r) * var(--h) * 1.5); }
+  .wall { display: flex; flex-wrap: wrap; gap: 6px; }
+  .wall li { width: calc((100% - (var(--n) - 1) * 6px - .5px) * var(--r) / var(--s)); }
   .wall a { position: relative; display: block; } .wall img { width: 100%; height: auto; background: var(--night-2); }
-  .wall a::after { content: ''; position: absolute; inset: 10px; border: 2px solid var(--white); opacity: 0; transition: opacity var(--fast); } .wall a:hover::after, .wall a:focus-visible::after { opacity: 1; } .wall a:focus-visible { outline: 0; }
+  .wall a::after { content: ''; position: absolute; inset: 10px; border: 2px solid var(--white); opacity: 0; transition: opacity var(--fast); } .wall a:hover::after, .wall a:focus-visible::after { opacity: 1; } .wall a:focus-visible { outline: 0; } .wall a:focus-visible::after { box-shadow: 0 0 0 2px var(--night), inset 0 0 0 2px var(--night); }
   /* Phones: two across, wide photos take the full row. */
-  @media (max-width: 760px) { .wall { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: dense; gap: 4px; } .wall li { max-width: none; } .wall li.wide, .wall li.solo { grid-column: 1 / -1; } .wall li:not(.wide) img { aspect-ratio: 3 / 4; object-fit: cover; } .wall li.solo img { aspect-ratio: 1; } }
-
-  .view { width: 100%; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: var(--night); color: var(--white); overflow: hidden; overscroll-behavior: contain; touch-action: pan-y pinch-zoom; } .view::backdrop { background: var(--night); }
-  .view[open] { animation: in 200ms var(--ease); } @keyframes in { from { opacity: 0; } }
-  figure { height: 100%; display: grid; grid-template-rows: minmax(0, 1fr) auto; padding: 24px 88px 0; } figure img { width: 100%; height: 100%; object-fit: contain; min-height: 0; background: center / contain no-repeat; }
-  figcaption { display: flex; justify-content: space-between; gap: 24px; padding: 16px 0 max(20px, env(safe-area-inset-bottom)); font-size: .9375rem; line-height: 1.4; } [data-count] { color: var(--soft); font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .view button { position: absolute; width: 56px; height: 56px; display: grid; place-items: center; } .view svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 2; }
-  .view button:hover { background: var(--white); color: var(--night); } .view button:focus-visible { outline-offset: -4px; } .x { right: 16px; top: 16px; } .prev { left: 16px; top: calc(50% - 28px); } .next { right: 16px; top: calc(50% - 28px); }
-  @media (max-width: 760px) { figure { padding: 72px 0 72px; } figcaption { padding: 12px 20px 0; } .x { right: 8px; top: 8px; } .prev, .next { top: auto; bottom: max(8px, env(safe-area-inset-bottom)); } .prev { left: 8px; } .next { right: 8px; } }
-  @media (max-width: 760px) and (orientation: portrait) { figure img { object-position: 50% 50%; } }
+  @media (max-width: 760px) { .wall { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: dense; gap: 4px; } .wall li { width: auto; } .wall li.wide, .wall li.solo { grid-column: 1 / -1; } .wall li:not(.wide) img { aspect-ratio: 3 / 4; object-fit: cover; } .wall li.solo img { aspect-ratio: 1; } }
 </style>

@@ -27,10 +27,11 @@ npm run build
 | Services on the About page | `src/data/services.ts` |
 | Privacy, photo removal and photo use | `src/pages/privacy.astro`. Update it and its date if the site starts using a form service, analytics or a shop. |
 
-**Add photos:** put the original files in `originals/` (kept off GitHub), list them in `scripts/photos.mjs`, run
-`node scripts/photos.mjs`, then describe each one in `src/data/photos.ts`.
+**Add photos:** put the original files in `originals/drive/sports`, `news` or `events` (kept off GitHub), run
+`node scripts/photos.mjs`, then list and describe each one in `src/data/photos.ts`.
 
-**Take a photo down:** remove it from `scripts/photos.mjs` and `src/data/photos.ts`, and delete its files in `public/photos/`.
+**Take a photo down:** remove its line in `src/data/photos.ts`, move the original out of `originals/drive/`, and delete its files in
+`public/photos/`. Its name is at the end of the photo's web address.
 
 ## Open it to Google
 
@@ -46,6 +47,8 @@ node scripts/check.mjs   # accessibility, links, photo viewer, contact form
 node scripts/look.mjs    # pictures of every page in qa/
 node scripts/og.mjs      # remakes the share picture from the home page
 ```
+
+Colors are at the top of `src/styles/global.css`: navy `--night`, red `--red`, blue `--blue`.
 
 Set `BASE_PATH=/kopecvisuals` for both the build and the checks to test it the way it is published.
 

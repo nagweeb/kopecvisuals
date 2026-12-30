@@ -1,6 +1,8 @@
 ---
 import Base from '../layouts/Base.astro';
-import { site, url, photo } from '../data/site';
+import { sets } from '../data/photos';
+import { site, url, photo, srcset } from '../data/site';
+const pic = sets[0].photos.find((p) => p.id === 'sports-k6229')!;
 const kinds = [['sports', 'Sports photography'], ['photojournalism', 'Photojournalism'], ['events', 'Event photography'], ['seniors', 'Senior photos'], ['video', 'Video or a highlight reel'], ['other', 'Something else']];
 ---
 <Base title="Contact Logan Kopec | Kopec Visuals" description="Book Logan Kopec for sports, news, event and senior photos or video in DC, Maryland and Virginia. Email or message on Instagram.">
@@ -24,7 +26,7 @@ const kinds = [['sports', 'Sports photography'], ['photojournalism', 'Photojourn
         <p class="note" role="status" data-status></p>
       </form>
     </div>
-    <div class="pic"><img src={photo('sports-02', 2000)} srcset={`${photo('sports-02', 1200)} 900w, ${photo('sports-02', 2000)} 1500w`} sizes="(max-width: 900px) 1px, 44vw" alt="Soccer players jumping into each other’s arms under the lights" width="1500" height="2000" loading="lazy" decoding="async" /></div>
+    <div class="pic"><img src={photo(pic.id, 2000)} srcset={srcset(pic, [1200, 2000])} sizes="(max-width: 900px) 1px, 44vw" alt="Soccer players jumping into each other’s arms under the lights" width={pic.w} height={pic.h} loading="lazy" decoding="async" /></div>
   </div>
 </Base>
 <script is:inline define:vars={{ to: site.email }}>
