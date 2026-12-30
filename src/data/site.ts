@@ -8,8 +8,8 @@ export const site = {
   phone: null as string | null,
   instagram: { handle: '@kopec.visuals', url: 'https://www.instagram.com/kopec.visuals/', message: 'https://ig.me/m/kopec.visuals' },
   description: 'Logan Kopec photographs and films sports, news and events in DC, Maryland and Virginia. See the portfolio and get in touch.',
-  /** Open to Google only when PUBLIC_LIVE=yes. */
-  live: import.meta.env.PUBLIC_LIVE === 'yes',
+  /** Set to true to open the site to Google, once Logan approves it. */
+  live: false as boolean,
 };
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 export const url = (path = '/') => `${base}${path}`;

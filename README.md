@@ -1,7 +1,7 @@
 # Kopec Visuals
 
 Portfolio of Logan Kopec, a photographer and videographer in DC, Maryland and Virginia.
-Live at https://nagweeb.github.io/kopecvisuals/
+Live at https://kopecvisuals.nagweeb.workers.dev/
 
 Built with Astro. It is a static site with no cookies, no analytics and no outside requests.
 
@@ -15,8 +15,8 @@ npm run dev
 npm run build
 ```
 
-`npm run build` checks the code, then writes the site to `dist/`. Every push to `main` publishes it through
-`.github/workflows/deploy.yml`.
+`npm run build` checks the code, then writes the site to `dist/`. Every push to `main` is built and published by
+Cloudflare (Worker `kopecvisuals`, build command `npm run build`, settings in `wrangler.jsonc`).
 
 ## Change things
 
@@ -35,8 +35,9 @@ npm run build
 
 ## Open it to Google
 
-The site asks search engines to stay away until Logan approves it. Then set `PUBLIC_LIVE` to `"yes"` in
-`.github/workflows/deploy.yml`. For an own domain, also change `SITE_URL` and `BASE_PATH` there.
+The site asks search engines to stay away until Logan approves it. Then set `live` to `true` in
+`src/data/site.ts`. The workers.dev address always stays out of search (`public/_headers`), so this needs an own
+domain: add it to the Worker and change `site` in `astro.config.mjs`.
 
 ## Check it
 
@@ -49,8 +50,6 @@ node scripts/og.mjs      # remakes the share picture from the home page
 ```
 
 Colors are at the top of `src/styles/global.css`: navy `--night`, red `--red`, blue `--blue`.
-
-Set `BASE_PATH=/kopecvisuals` for both the build and the checks to test it the way it is published.
 
 ## Credits
 
