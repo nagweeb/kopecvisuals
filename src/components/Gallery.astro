@@ -1,0 +1,27 @@
+---
+import Base from '../layouts/Base.astro';
+import Wall from './Wall.astro';
+import { sets, type Photo } from '../data/photos';
+import { site, url, photo } from '../data/site';
+interface Props { title: string; heading: string; intro: string; description: string; photos: Photo[]; slug?: string }
+const { title, heading, intro, description, photos, slug = '' } = Astro.props;
+const abs = (path: string) => new URL(path, Astro.site).href;
+const tabs = [{ slug: '', short: 'All' }, ...sets], to = (s: string) => url(s ? `/gallery/${s}/` : '/gallery/');
+const schema = { '@context': 'https://schema.org', '@type': 'ImageGallery', name: heading, url: abs(to(slug)), image: photos.map((p) => ({ '@type': 'ImageObject', contentUrl: abs(photo(p.id, 2000)), description: p.alt, creator: { '@type': 'Person', name: site.person }, creditText: site.name, copyrightNotice: site.person, acquireLicensePage: abs(url('/contact/')) })) };
+---
+<Base title={title} description={description} schema={schema}>
+  <div class="page wrap">
+    <header><h1>{heading}</h1><p class="lede">{intro}</p></header>
+    <nav class="tabs" aria-label="Gallery"><ul>{tabs.map((t) => <li><a href={to(t.slug)} aria-current={t.slug === slug ? 'page' : undefined}>{t.short}</a></li>)}</ul></nav>
+    <Wall photos={photos} />
+    <section class="ask"><h2>Want photos like these?</h2><a class="btn full" href={`${url('/contact/')}${slug ? `?for=${slug}` : ''}`}>Contact me</a></section>
+  </div>
+</Base>
+<style>
+  header { display: grid; gap: 20px; }
+  .tabs { margin: 40px calc(var(--edge) * -1) 24px; overflow-x: auto; scrollbar-width: none; } .tabs ul { display: flex; gap: 8px; width: max-content; padding: 4px var(--edge); }
+  .tabs a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; font-size: .9375rem; font-weight: 600; text-decoration: none; border: 1px solid var(--edge-line); transition: border-color var(--fast), background-color var(--fast); }
+  .tabs a:hover { border-color: var(--white); } .tabs a[aria-current] { background: var(--white); border-color: var(--white); color: var(--night); }
+  .ask { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 28px; margin-top: 112px; }
+  @media (max-width: 480px) { .tabs ul { gap: 6px; } .tabs a { padding: 0 12px; } }
+</style>

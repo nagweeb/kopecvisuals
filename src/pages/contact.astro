@@ -1,0 +1,53 @@
+---
+import Base from '../layouts/Base.astro';
+import { site, url, photo } from '../data/site';
+const kinds = [['sports', 'Sports photography'], ['photojournalism', 'Photojournalism'], ['events', 'Event photography'], ['seniors', 'Senior photos'], ['video', 'Video or a highlight reel'], ['other', 'Something else']];
+---
+<Base title="Contact Logan Kopec | Kopec Visuals" description="Book Logan Kopec for sports, news, event and senior photos or video in DC, Maryland and Virginia. Email or message on Instagram.">
+  <div class="contact">
+    <div class="say">
+      <h1>Get in touch</h1>
+      <p class="lede">Have a project in mind? Contact me to book, ask a question or talk through what you need.</p>
+      <ul class="ways">
+        <li><span>Email</span><a href={`mailto:${site.email}`}>{site.email}</a></li>
+        <li><span>Instagram</span><a href={site.instagram.message} target="_blank" rel="noopener">{site.instagram.handle}<span class="sr"> (opens a chat in a new tab)</span></a></li>
+        {site.phone && <li><span>Phone</span><a href={`tel:+1${site.phone.replace(/\D/g, '')}`}>{site.phone}</a></li>}
+      </ul>
+      <form data-form hidden novalidate>
+        <h2>Write me a message</h2>
+        <label>Your name <input name="name" autocomplete="name" required aria-describedby="e-name" /><small id="e-name" data-error hidden>Add your name so I know who’s writing</small></label>
+        <label><span>What do you need? <i>optional</i></span> <select name="kind"><option value="">Choose one</option>{kinds.map(([k, name]) => <option value={name} data-key={k}>{name}</option>)}</select></label>
+        <div class="two"><label><span>Date <i>optional</i></span> <input name="date" type="date" /></label><label><span>Place <i>optional</i></span> <input name="place" autocomplete="off" /></label></div>
+        <label>Tell me about it <textarea name="note" rows="4" required aria-describedby="e-note"></textarea><small id="e-note" data-error hidden>Add a line about what you have in mind</small></label>
+        <p class="note">Your message opens in your own email app, and you press send there. Logan uses it only to answer you. <a href={url('/privacy/')}>Privacy</a></p>
+        <div class="acts"><button class="btn full" type="submit">Open in my email app</button><button class="btn" type="button" data-copy>Copy message</button></div>
+        <p class="note" role="status" data-status></p>
+      </form>
+    </div>
+    <div class="pic"><img src={photo('sports-02', 2000)} srcset={`${photo('sports-02', 1200)} 900w, ${photo('sports-02', 2000)} 1500w`} sizes="(max-width: 900px) 1px, 44vw" alt="Soccer players jumping into each other’s arms under the lights" width="1500" height="2000" loading="lazy" decoding="async" /></div>
+  </div>
+</Base>
+<script is:inline define:vars={{ to: site.email }}>
+  const form = document.querySelector('[data-form]'), say = form.querySelector('[data-status]'); form.hidden = false;
+  const get = (n) => String(new FormData(form).get(n) || '').trim();
+  const asked = new URLSearchParams(location.search).get('for'); if (asked) for (const o of form.kind.options) if (o.dataset.key === asked) form.kind.value = o.value;
+  const day = () => get('date') && new Date(`${get('date')}T12:00`).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+  const write = () => ['Hi Logan,', '', get('note'), '', get('kind') && `What I need: ${get('kind')}`, day() && `Date: ${day()}`, get('place') && `Place: ${get('place')}`, '', get('name')].filter((l, i) => l || [1, 3, 7].includes(i)).join('\n').replace(/\n{3,}/g, '\n\n');
+  const mark = (f) => { const bad = !f.value.trim(), e = document.getElementById(f.getAttribute('aria-describedby')); e.hidden = !bad; f.setAttribute('aria-invalid', String(bad)); return bad; };
+  const needed = [form.elements.name, form.elements.note].filter((f) => f instanceof HTMLElement);
+  const ok = () => { const bad = needed.filter(mark); bad[0]?.focus(); return !bad.length; };
+  needed.forEach((f) => f.addEventListener('input', () => { if (f.getAttribute('aria-invalid') === 'true') mark(f); }));
+  form.addEventListener('submit', (e) => { e.preventDefault(); if (!ok()) return; const about = get('kind') || 'A project'; location.href = `mailto:${to}?subject=${encodeURIComponent(`${about}${day() ? `, ${day()}` : ''}`)}&body=${encodeURIComponent(write().replace(/\n/g, '\r\n'))}`; say.textContent = `If no email app opened, press Copy message and send it to ${to}`; });
+  form.querySelector('[data-copy]').addEventListener('click', async () => { if (!ok()) return; try { await navigator.clipboard.writeText(write()); say.textContent = `Copied. Paste it in an email to ${to} or in an Instagram message`; } catch { say.textContent = `Your browser blocked copying. Write to ${to} instead`; } });
+</script>
+<style>
+  .contact { display: grid; grid-template-columns: 1fr 44%; } .say { padding: 136px var(--edge) 112px; } .pic img { position: sticky; top: 0; width: 100%; height: 100svh; object-fit: cover; object-position: 50% 80%; }
+  .lede { margin-top: 20px; } .ways { margin-top: 40px; border-top: 1px solid var(--line); max-width: 640px; } .ways li { display: grid; grid-template-columns: 112px minmax(0, 1fr); align-items: center; border-bottom: 1px solid var(--line); padding: 10px 0; } .ways li > span { color: var(--soft); }
+  .ways a { display: inline-flex; align-items: center; min-height: 44px; width: fit-content; font-size: clamp(1.0625rem, 1.6vw, 1.375rem); font-weight: 600; text-decoration-thickness: 1px; text-underline-offset: 6px; overflow-wrap: anywhere; } .ways a:hover { text-decoration-thickness: 2px; }
+  form { display: grid; gap: 24px; max-width: 640px; margin-top: 72px; } form h2 { font-size: 1.75rem; } label { display: grid; gap: 8px; font-weight: 600; } .two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  input, select, textarea { width: 100%; min-width: 0; min-height: 52px; padding: 12px 14px; border: 1px solid var(--edge-line); border-radius: 0; background: var(--night-2); font-weight: 400; } textarea { display: block; resize: vertical; } input:hover, select:hover, textarea:hover { border-color: var(--soft); } [aria-invalid='true'] { border: 2px solid var(--white); }
+  label i { font-style: normal; font-weight: 400; color: var(--soft); }
+  small { font-size: .9375rem; font-weight: 500; } small::before { content: '! '; font-weight: 800; }
+  .acts { display: flex; flex-wrap: wrap; gap: 12px; } .note { color: var(--soft); font-size: .9375rem; } .note a { color: var(--white); text-underline-offset: 4px; }
+  @media (max-width: 900px) { .contact { grid-template-columns: minmax(0, 1fr); } .pic { display: none; } .say { padding-bottom: 88px; } } @media (max-width: 460px) { .two { grid-template-columns: minmax(0, 1fr); } .ways li { grid-template-columns: minmax(0, 1fr); padding: 12px 0 6px; } .acts .btn { width: 100%; } }
+</style>

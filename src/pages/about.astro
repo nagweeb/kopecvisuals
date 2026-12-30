@@ -1,0 +1,31 @@
+---
+import Base from '../layouts/Base.astro';
+import { services } from '../data/services';
+import { url } from '../data/site';
+---
+<Base title="About Logan Kopec | Kopec Visuals" description="Logan Kopec is a self-taught photographer and videographer in the DMV. Sports, photojournalism, events and video.">
+  <div class="page wrap">
+    <div class="me">
+      <img src={url('/logan-1000.webp')} srcset={`${url('/logan-560.webp')} 560w, ${url('/logan-1000.webp')} 1000w`} sizes="(max-width: 860px) 100vw, 40vw" alt="Logan Kopec walking through a dark gym with a camera in hand" width="1000" height="1250" fetchpriority="high" />
+      <div class="say">
+        <h1>Hi, I’m Logan Kopec</h1>
+        <p class="lede">I’m a young, self-taught photographer and videographer with a passion for capturing the moments that often go unnoticed.</p>
+        <p>From the intensity of sports to the beauty of the outdoors, I strive to create authentic photos that tell a story and give each moment something worth remembering. Through my lens, I work to bring your vision to life through photography and video.</p>
+      </div>
+    </div>
+    <section class="do">
+      <h2>What I shoot</h2>
+      <dl>{services.map(([name, text]) => <div><dt>{name}</dt><dd>{text}</dd></div>)}</dl>
+      <p>Every quote is personal and based on your project.</p>
+      <a class="btn full" href={url('/contact/')}>Ask for a quote</a>
+    </section>
+  </div>
+</Base>
+<style>
+  .page { padding-top: 112px; }
+  .me { display: grid; grid-template-columns: 5fr 7fr; gap: clamp(32px, 7vw, 128px); align-items: center; } .me img { width: 100%; }
+  .say { display: grid; gap: 24px; } .say p:last-child { max-width: 58ch; color: var(--soft); text-wrap: pretty; } .say .lede { color: var(--white); }
+  .do { margin-top: clamp(80px, 11vw, 160px); display: grid; justify-items: start; gap: 32px; } .do > p { color: var(--soft); }
+  dl { width: 100%; border-top: 1px solid var(--line); } dl div { display: grid; grid-template-columns: 5fr 7fr; gap: 8px clamp(32px, 7vw, 128px); padding: 28px 0; border-bottom: 1px solid var(--line); } dt { font-size: clamp(1.375rem, 2vw, 1.75rem); font-weight: 700; font-stretch: 112%; line-height: 1.2; letter-spacing: -.01em; } dd { color: var(--soft); max-width: 52ch; }
+  @media (max-width: 860px) { .me, dl div { grid-template-columns: minmax(0, 1fr); } .me img { aspect-ratio: 1; object-fit: cover; object-position: 50% 0; } }
+</style>

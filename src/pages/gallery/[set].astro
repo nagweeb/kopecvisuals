@@ -1,0 +1,7 @@
+---
+import Gallery from '../../components/Gallery.astro';
+import { sets } from '../../data/photos';
+export const getStaticPaths = () => sets.map((s) => ({ params: { set: s.slug }, props: { s } }));
+const { s } = Astro.props;
+---
+<Gallery title={`${s.name} | Kopec Visuals`} heading={s.name} intro={s.intro} description={`${s.name} by Logan Kopec in DC, Maryland and Virginia. ${s.intro}`} photos={s.photos} slug={s.slug} />

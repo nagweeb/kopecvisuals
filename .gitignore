@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.astro/
+qa/
+docs/
+originals/
+.impeccable/
+.claude/

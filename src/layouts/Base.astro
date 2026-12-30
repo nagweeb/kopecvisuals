@@ -1,0 +1,50 @@
+---
+import '../styles/global.css';
+import font from '@fontsource-variable/mona-sans/files/mona-sans-latin-wdth-normal.woff2?url';
+import { site, url } from '../data/site';
+import Out from '../components/Out.astro';
+interface Props { title: string; description?: string; schema?: object; hide?: boolean; home?: boolean }
+const { title, description = site.description, schema, hide = false, home = false } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site), here = Astro.url.pathname;
+const nav = [['Gallery', '/gallery/'], ['About', '/about/'], ['Contact', '/contact/']] as const;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {(!site.live || hide) && <meta name="robots" content="noindex, nofollow" />}
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href={url('/favicon.svg')} type="image/svg+xml" />
+    <meta name="theme-color" content="#0b0b0b" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={new URL(url('/og.jpg'), Astro.site)} />
+    <meta property="og:image:alt" content="Football player in a white helmet above the words Kopec Visuals" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preload" href={font} as="font" type="font/woff2" crossorigin />
+    <slot name="head" />
+    {schema && <script type="application/ld+json" is:inline set:html={JSON.stringify(schema)} />}
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="top">
+      {home ? <a class="ig" href={site.instagram.url} target="_blank" rel="noopener"><span>{site.instagram.handle}</span><span class="sr"> on Instagram (opens in a new tab)</span></a> : <a class="mark" href={url('/')}><span>{site.name}</span></a>}
+      <nav aria-label="Main"><ul>{nav.map(([name, path]) => <li><a href={url(path)} aria-current={here === url(path) ? 'page' : here.startsWith(url(path)) ? 'true' : undefined}><span>{name}</span></a></li>)}</ul></nav>
+    </header>
+    <main id="main"><slot /></main>
+    <footer class="foot">
+      <p>© 2026 {site.person}</p>
+      <ul>
+        <li><a href={site.instagram.url} target="_blank" rel="noopener">Instagram<Out /></a></li>
+        <li><a href={url('/privacy/')}>Privacy and terms</a></li>
+        <li><a href={`${url('/privacy/')}#removal`}>Photo removal</a></li>
+      </ul>
+    </footer>
+  </body>
+</html>
