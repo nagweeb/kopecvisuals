@@ -133,9 +133,11 @@ const events = [
 ];
 const pics = (g: Group[]) => g.flatMap((x) => x.photos), get = (id: string) => { const p = all.get(id); if (!p) throw new Error(`${id} is not in the list`); return p; };
 export const sets: Set[] = [
-  { slug: 'sports', name: 'Sports photography', short: 'Sports', cover: get('sports-k5405'), at: '58% 40%', intro: 'Football, basketball, soccer, lacrosse and baseball, from the sideline to the trophy.', groups: sports, photos: pics(sports) },
+  { slug: 'sports', name: 'Sports photography', short: 'Sports', cover: get('sports-k6229'), at: '50% 82%', intro: 'Football, basketball, soccer, lacrosse and baseball, from the sideline to the trophy.', groups: sports, photos: pics(sports) },
   { slug: 'photojournalism', name: 'Photojournalism', short: 'Photojournalism', cover: get('news-0158'), at: '50% 60%', intro: 'What happened, photographed while it was happening.', groups: news, photos: pics(news) },
   { slug: 'events', name: 'Event photography', short: 'Events', cover: get('events-9868'), at: '50% 55%', intro: 'Parades, game days and the people who show up for them.', groups: events, photos: pics(events) },
 ];
 /** The first gallery page: a few favorites from every set. */
 export const mixed: Photo[] = ['sports-1859', 'events-9857', 'news-0158', 'sports-k6229', 'news-0165', 'sports-9461', 'events-9868', 'sports-9881', 'news-9693', 'sports-6925', 'news-0168', 'sports-k5405', 'events-9862', 'sports-9110', 'news-9988', 'sports-6787', 'sports-9441', 'news-0174'].map(get);
+/** The home page, in rows of two, four and two. */
+export const home: Photo[] = ['news-0167', 'sports-9461', 'sports-9881', 'sports-6925', 'sports-k5967', 'sports-k5405', 'sports-9110', 'news-9693'].map(get);

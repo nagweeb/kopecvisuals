@@ -4,8 +4,27 @@
   "version": "0.1.0",
   "private": true,
   "description": "Portfolio of Logan Kopec, a photographer and videographer in the DMV.",
-  "engines": { "node": ">=22.18" },
-  "scripts": { "dev": "astro dev", "check": "astro check", "build": "astro check && astro build", "preview": "astro preview" },
-  "dependencies": { "@astrojs/sitemap": "^3.7.8", "@fontsource-variable/mona-sans": "^5.2.0", "astro": "^7.5.5", "sharp": "^0.35.6" },
-  "devDependencies": { "@astrojs/check": "^0.9.12", "@axe-core/playwright": "^4.14.1", "@types/node": "^26.6.12", "playwright-core": "^1.66.1", "typescript": "^6.0.3" }
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "check": "astro check",
+    "build": "astro check && astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.8",
+    "@fontsource/barlow": "^6.0.2",
+    "@fontsource/barlow-condensed": "^6.0.2",
+    "astro": "^7.5.5",
+    "sharp": "^0.35.6"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@axe-core/playwright": "^4.14.1",
+    "@types/node": "^26.6.12",
+    "playwright-core": "^1.66.1",
+    "typescript": "^6.0.3"
+  }
 }

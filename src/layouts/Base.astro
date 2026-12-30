@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
-import font from '@fontsource-variable/mona-sans/files/mona-sans-latin-wdth-normal.woff2?url';
+import display from '@fontsource/barlow-condensed/files/barlow-condensed-latin-700-normal.woff2?url';
+import text from '@fontsource/barlow/files/barlow-latin-400-normal.woff2?url';
 import { site, url } from '../data/site';
 import Out from '../components/Out.astro';
 interface Props { title: string; description?: string; schema?: object; hide?: boolean; home?: boolean }
@@ -18,23 +19,23 @@ const nav = [['Gallery', '/gallery/'], ['About', '/about/'], ['Contact', '/conta
     {(!site.live || hide) && <meta name="robots" content="noindex, nofollow" />}
     <link rel="canonical" href={canonical} />
     <link rel="icon" href={url('/favicon.svg')} type="image/svg+xml" />
-    <meta name="theme-color" content="#0a1b4a" />
+    <meta name="theme-color" content={home ? '#0e1114' : '#ffffff'} />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={site.name} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={new URL(url('/og.jpg'), Astro.site)} />
-    <meta property="og:image:alt" content="Football player in a white helmet and jersey above the words Kopec Visuals" />
+    <meta property="og:image:alt" content="Football player in a white helmet and jersey in front of the words Kopec Visuals" />
     <meta name="twitter:card" content="summary_large_image" />
-    <link rel="preload" href={font} as="font" type="font/woff2" crossorigin />
+    {[display, text].map((f) => <link rel="preload" href={f} as="font" type="font/woff2" crossorigin />)}
     <slot name="head" />
     {schema && <script type="application/ld+json" is:inline set:html={JSON.stringify(schema)} />}
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
-    <header class="top">
-      {home ? <a class="ig" href={site.instagram.url} target="_blank" rel="noopener"><span>{site.instagram.handle}</span><span class="sr"> on Instagram (opens in a new tab)</span></a> : <a class="mark" href={url('/')}><span>{site.name}</span></a>}
+    <header class:list={['top', { over: home }]}>
+      {home ? <a class="ig" href={site.instagram.url} target="_blank" rel="noopener"><span>{site.instagram.handle}</span><span class="sr"> on Instagram (opens in a new tab)</span></a> : <a class="mark" href={url('/')} translate="no"><span>{site.name}</span></a>}
       <nav aria-label="Main"><ul>{nav.map(([name, path]) => <li><a href={url(path)} aria-current={here === url(path) ? 'page' : here.startsWith(url(path)) ? 'true' : undefined}><span>{name}</span></a></li>)}</ul></nav>
     </header>
     <main id="main"><slot /></main>

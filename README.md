@@ -44,13 +44,17 @@ domain: add it to the Worker and change `site` in `astro.config.mjs`.
 After a build, with Google Chrome installed:
 
 ```
-node scripts/check.mjs   # accessibility, links, photo viewer, contact form
+node scripts/check.mjs   # accessibility, links, photo viewer, contact buttons
 node scripts/look.mjs    # pictures of every page in qa/
 node scripts/og.mjs      # remakes the share picture from the home page
 ```
 
-Colors are at the top of `src/styles/global.css`: navy `--night`, red `--red`, blue `--blue`.
+Colors are at the top of `src/styles/global.css`: white page, blue ink `--ink`, blue `--blue`, red `--red`.
+
+Contact goes to Instagram for now. The email in `src/data/site.ts` shows only on the privacy page.
+
+The home page photo has two layers with the name between them. `node scripts/hero.mjs` makes them from the original and `originals/hero-player.png` (background removed at cutsubject.com).
 
 ## Credits
 
-Photos © Logan Kopec, all rights reserved. Typeface: Mona Sans by GitHub, SIL Open Font License 1.1.
+Photos © Logan Kopec, all rights reserved. Typefaces: Barlow and Barlow Condensed by Jeremy Tribby, SIL Open Font License 1.1.
