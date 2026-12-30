@@ -4,10 +4,11 @@ export const site = {
   person: 'Logan Kopec',
   region: 'the DMV',
   email: 'lkopecack@gmail.com',
-  /** Set to a number such as '555-555-0100' to show it on the Contact page. */
-  phone: null as string | null,
+  phone: '443-364-0085',
+  /** Where the Contact form sends its messages. */
+  form: 'https://formspree.io/f/mbgybglk',
   instagram: { handle: '@kopec.visuals', url: 'https://www.instagram.com/kopec.visuals/', message: 'https://ig.me/m/kopec.visuals' },
-  description: 'Logan Kopec photographs and films sports, news and events in DC, Maryland and Virginia. See the portfolio and get in touch.',
+  description: 'Logan Kopec photographs sports, news and events in DC, Maryland and Virginia. See the portfolio and get in touch.',
   /** Set to true to open the site to Google, once Logan approves it. */
   live: false as boolean,
 };

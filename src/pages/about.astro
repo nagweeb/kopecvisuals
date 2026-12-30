@@ -5,12 +5,12 @@ import { services } from '../data/services';
 import { url } from '../data/site';
 const frames = [['gym', 'Black and white photo of Logan Kopec looking to the side in a dark gym'], ['camera', 'Logan Kopec in a dark gym with a camera in one hand'], ['peace', 'Black and white photo of Logan Kopec holding a camera and making a hand sign']];
 ---
-<Base title="About Logan Kopec | Kopec Visuals" description="Logan Kopec is a self-taught photographer and videographer in the DMV. Sports, photojournalism, events and video.">
+<Base title="About Logan Kopec | Kopec Visuals" description="Logan Kopec is a self-taught photographer in the DMV. Sports, photojournalism, events and senior photos.">
   <div class="page wrap intro">
     <h1>Hi, I’m Logan Kopec</h1>
     <div class="words">
-      <p class="lede">I’m a young, self-taught photographer and videographer with a passion for capturing the moments that often go unnoticed.</p>
-      <p>From the intensity of sports to the beauty of the outdoors, I strive to create authentic photos that tell a story and give each moment something worth remembering. Through my lens, I work to bring your vision to life through photography and video.</p>
+      <p class="lede">I’m a young, self-taught photographer with a passion for capturing the moments that often go unnoticed.</p>
+      <p>From the intensity of sports to the beauty of the outdoors, I strive to create authentic photos that tell a story and give each moment something worth remembering. Through my lens, I work to bring your vision to life.</p>
     </div>
   </div>
   <div class="frames">{frames.map(([k, alt], i) => <img src={url(`/logan-${k}-1000.webp`)} srcset={`${url(`/logan-${k}-560.webp`)} 560w, ${url(`/logan-${k}-1000.webp`)} 1000w`} sizes={i === 1 ? '(max-width: 760px) 100vw, 34vw' : '(max-width: 760px) 50vw, 34vw'} alt={alt} width="1000" height={i === 1 ? 1250 : 1333} loading={i === 1 ? 'eager' : 'lazy'} decoding="async" />)}</div>

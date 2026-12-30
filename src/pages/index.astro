@@ -8,17 +8,17 @@ import { site, url, photo, srcset } from '../data/site';
 const home = new URL(url('/'), Astro.site).href;
 const schema = { '@context': 'https://schema.org', '@graph': [
   { '@type': 'WebSite', name: site.name, url: home },
-  { '@type': 'ProfessionalService', name: site.name, url: home, image: new URL(url('/og.jpg'), Astro.site).href, founder: { '@type': 'Person', name: site.person, jobTitle: 'Photographer and videographer' }, sameAs: [site.instagram.url], areaServed: ['Washington, DC', 'Maryland', 'Virginia'], knowsAbout: sets.map((s) => s.name) },
+  { '@type': 'ProfessionalService', name: site.name, url: home, image: new URL(url('/og.jpg'), Astro.site).href, email: site.email, telephone: `+1-${site.phone}`, founder: { '@type': 'Person', name: site.person, jobTitle: 'Photographer' }, sameAs: [site.instagram.url], areaServed: ['Washington, DC', 'Maryland', 'Virginia'], knowsAbout: sets.map((s) => s.name) },
 ] };
 const set = (name: string) => [800, 1080, 1353].map((w) => `${url(`/${name}-${w}.webp`)} ${w}w`).join(', '), sizes = '(max-width: 760px) 90vw, 66vw';
 ---
-<Base title="Kopec Visuals | Photographer and videographer in the DMV" schema={schema} home>
+<Base title="Kopec Visuals | Photographer in DC, Maryland and Virginia" schema={schema} home>
   <link slot="head" rel="preload" as="image" href={url('/hero-1353.webp')} imagesrcset={set('hero')} imagesizes={sizes} />
   <section class="hero">
     <img class="shot back" src={url('/hero-1353.webp')} srcset={set('hero')} sizes={sizes} alt="Black and white photo of a football player in a white helmet and jersey looking down through the visor" width="1353" height="1787" fetchpriority="high" />
     <h1 translate="no"><span>Kopec</span> <span>Visuals</span></h1>
     <img class="shot front" src={url('/hero-front-1353.webp')} srcset={set('hero-front')} sizes={sizes} alt="" width="1353" height="1787" fetchpriority="high" />
-    <div class="say"><p>Photography & film</p><a class="btn" href={url('/gallery/')}>View portfolio</a></div>
+    <div class="say"><p>Photography</p><a class="btn" href={url('/gallery/')}>View portfolio</a></div>
   </section>
 
   <section class="three wrap" aria-labelledby="work">
@@ -41,7 +41,7 @@ const set = (name: string) => [800, 1080, 1353].map((w) => `${url(`/${name}-${w}
     <img src={url('/logan-walking-1000.webp')} srcset={`${url('/logan-walking-560.webp')} 560w, ${url('/logan-walking-1000.webp')} 1000w`} sizes="(max-width: 760px) 100vw, 45vw" alt="Black and white photo of Logan Kopec walking beside a field with a camera and a media pass" width="1000" height="1333" loading="lazy" decoding="async" />
     <div>
       <h2>Hi, I’m Logan</h2>
-      <p class="lede">I’m a young, self-taught photographer and videographer with a passion for capturing the moments that often go unnoticed.</p>
+      <p class="lede">I’m a young, self-taught photographer with a passion for capturing the moments that often go unnoticed.</p>
       <a class="btn white" href={url('/about/')}>More about me</a>
     </div>
   </section>

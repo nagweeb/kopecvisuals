@@ -1,6 +1,6 @@
 # Kopec Visuals
 
-Portfolio of Logan Kopec, a photographer and videographer in DC, Maryland and Virginia.
+Portfolio of Logan Kopec, a photographer in DC, Maryland and Virginia.
 Live at https://kopecvisuals.nagweeb.workers.dev/
 
 Built with Astro. It is a static site with no cookies, no analytics and no outside requests.
@@ -22,7 +22,7 @@ Cloudflare (Worker `kopecvisuals`, build command `npm run build`, settings in `w
 
 | What | Where |
 |---|---|
-| Email, Instagram, phone number | `src/data/site.ts`. The phone number shows on the Contact page once `phone` is filled in. |
+| Email, Instagram, phone number | `src/data/site.ts` |
 | Photos, their captions and order | `src/data/photos.ts` |
 | Services on the About page | `src/data/services.ts` |
 | Privacy, photo removal and photo use | `src/pages/privacy.astro`. Update it and its date if the site starts using a form service, analytics or a shop. |
@@ -51,7 +51,7 @@ node scripts/og.mjs      # remakes the share picture from the home page
 
 Colors are at the top of `src/styles/global.css`: white page, blue ink `--ink`, blue `--blue`, red `--red`.
 
-Contact goes to Instagram for now. The email in `src/data/site.ts` shows only on the privacy page.
+The Contact page shows phone, email and Instagram, and a form. The form sends to Formspree (address in `src/data/site.ts`). CAPTCHA must stay off there, or the form can't send. The Formspree project only accepts messages from `kopecvisuals.nagweeb.workers.dev`, so change "Restrict Submissions to Domain" when the site gets its own address.
 
 The home page photo has two layers with the name between them. `node scripts/hero.mjs` makes them from the original and `originals/hero-player.png` (background removed at cutsubject.com).
 

@@ -1,26 +1,64 @@
 ---
 import Base from '../layouts/Base.astro';
 import { sets } from '../data/photos';
-import { site, photo, srcset } from '../data/site';
+import { site, url, photo, srcset } from '../data/site';
 const pic = sets[0].photos.find((p) => p.id === 'sports-9110')!;
+const kinds = [...sets.map((s) => s.name), 'Senior photos', 'Something else'];
 ---
-<Base title="Contact Logan Kopec | Kopec Visuals" description="Book Logan Kopec for sports, news, event and senior photos or video in DC, Maryland and Virginia. Send a message on Instagram.">
+<Base title="Contact Logan Kopec | Kopec Visuals" description="Book Logan Kopec for sports, news, event and senior photos in DC, Maryland and Virginia. Call, text, email or message on Instagram.">
   <div class="contact">
     <div class="say">
       <h1>Get in touch</h1>
-      <p class="lede">Have a project in mind? Message me on Instagram to book, ask a question or talk through what you need.</p>
-      <a class="btn" href={site.instagram.message} target="_blank" rel="noopener">Message {site.instagram.handle}<span class="sr"> on Instagram (opens in a new tab)</span></a>
-      {site.phone && <a class="more" href={`tel:+1${site.phone.replace(/\D/g, '')}`}>Call or text {site.phone}</a>}
-      <h2>What to include</h2>
-      <ul><li>What it is: a game, an event, senior photos, a video or something else</li><li>The date and time</li><li>The place</li></ul>
+      <p class="lede">Have a project in mind? Contact me to book, ask a question or talk through what you need.</p>
+      <ul class="ways">
+        <li><span>Call or text</span><a href={`tel:+1${site.phone.replace(/\D/g, '')}`}>{site.phone}</a></li>
+        <li><span>Email</span><a href={`mailto:${site.email}`}>{site.email}</a></li>
+        <li><span>Instagram</span><a href={site.instagram.message} target="_blank" rel="noopener">{site.instagram.handle}<span class="sr"> (opens a chat in a new tab)</span></a></li>
+      </ul>
+      <form action={site.form} method="post" novalidate data-form>
+        <h2>Send a message</h2>
+        <div class="fields" data-fields>
+          <label>Your name <input name="name" autocomplete="name" maxlength="100" required aria-describedby="e-name" /><small id="e-name" hidden>Add your name so I know who’s writing</small></label>
+          <label>Your email <input name="email" type="email" autocomplete="email" spellcheck="false" maxlength="200" required aria-describedby="e-email" /><small id="e-email" hidden>Add an email I can answer, like name@example.com</small></label>
+          <label><span>What do you need? <i>optional</i></span> <select name="kind"><option value="">Choose one</option>{kinds.map((k) => <option>{k}</option>)}</select></label>
+          <label><span>Message <i>the date and place help</i></span> <textarea name="message" rows="5" maxlength="3000" required aria-describedby="e-message"></textarea><small id="e-message" hidden>Write a sentence about what you need</small></label>
+          <p class="trap" aria-hidden="true"><label>Leave this empty <input name="_gotcha" tabindex="-1" autocomplete="off" /></label></p>
+          <p class="note">Used only to answer you. Formspree delivers it. <a href={url('/privacy/')}>How it’s handled</a></p>
+          <button class="btn" type="submit">Send message</button>
+        </div>
+        <p class="status" role="status" tabindex="-1" data-status></p>
+      </form>
       <p class="quote">Every quote is personal and based on your project.</p>
     </div>
     <img src={photo(pic.id, 1200)} srcset={srcset(pic)} sizes="(max-width: 860px) 100vw, 46vw" alt={pic.alt} width={pic.w} height={pic.h} fetchpriority="high" />
   </div>
 </Base>
+<script>
+  import { site } from '../data/site';
+  const form = document.querySelector<HTMLFormElement>('[data-form]');
+  if (form) {
+    const say = form.querySelector<HTMLElement>('[data-status]')!, button = form.querySelector<HTMLButtonElement>('[type=submit]')!, need = [...form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('[required]')]; let busy = false;
+    const mark = (f: (typeof need)[number]) => { const v = f.value.trim(), bad = f.name === 'email' ? !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) : !v; document.getElementById(f.getAttribute('aria-describedby')!)!.hidden = !bad; f.setAttribute('aria-invalid', String(bad)); return bad; };
+    need.forEach((f) => { f.addEventListener('input', () => { if (f.getAttribute('aria-invalid') === 'true') mark(f); }); f.addEventListener('blur', () => { if (f.value.trim()) mark(f); }); });
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault(); if (busy) return; const bad = need.filter(mark); if (bad.length) { say.textContent = ''; bad[0].focus(); return; }
+      busy = true; button.textContent = 'Sending…'; say.textContent = '';
+      try {
+        const r = await fetch(form.action, { method: 'POST', headers: { Accept: 'application/json' }, body: new FormData(form), signal: AbortSignal.timeout(15000) }); if (!r.ok) throw new Error(String(r.status));
+        form.querySelector<HTMLElement>('[data-fields]')!.hidden = true; say.textContent = 'Thanks, your message is sent. I’ll answer by email.'; say.focus();
+      } catch { say.textContent = `That didn’t go through. Try again, or email ${site.email}`; }
+      busy = false; button.textContent = 'Send message';
+    });
+  }
+</script>
 <style>
-  .contact { display: grid; grid-template-columns: 1fr 46%; } .contact img { width: 100%; height: 100%; max-height: 1100px; object-fit: cover; object-position: 50% 78%; }
-  .say { padding: clamp(40px, 5vw, 88px) clamp(32px, 6vw, 112px) 96px var(--edge); display: grid; justify-items: start; align-content: start; } .lede { margin: 28px 0 36px; } .more { margin-top: 16px; }
-  h2 { font-size: 2rem; margin: 72px 0 12px; } li { max-width: 48ch; padding: 12px 0; border-top: 1px solid var(--line); } li:first-child { border-top: 0; } ul { width: 100%; } .quote { color: var(--soft); margin-top: 16px; }
-  @media (max-width: 860px) { .contact { grid-template-columns: minmax(0, 1fr); } .say { padding-right: var(--edge); padding-bottom: 64px; } .contact img { height: auto; max-height: none; } h2 { margin-top: 56px; } }
+  .contact { display: grid; grid-template-columns: 1fr 46%; align-items: start; } .contact img { width: 100%; height: max(calc(100svh - 80px), 720px); max-height: 1100px; object-fit: cover; object-position: 50% 78%; position: sticky; top: 0; }
+  .say { padding: clamp(40px, 5vw, 88px) clamp(32px, 6vw, 112px) 96px var(--edge); } .lede { margin: 28px 0 36px; } .quote { color: var(--soft); margin-top: 32px; }
+  .ways li { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); align-items: center; padding: 10px 0; border-top: 1px solid var(--line); } .ways li:last-child { border-bottom: 1px solid var(--line); } .ways li > span { color: var(--soft); }
+  .ways a { display: inline-flex; align-items: center; min-height: 48px; width: fit-content; font: 600 clamp(1.5rem, 2.1vw, 2rem)/1.1 var(--display); text-decoration-color: var(--red); text-decoration-thickness: 2px; text-underline-offset: 6px; overflow-wrap: anywhere; } .ways a:hover { color: var(--red); }
+  form { margin-top: 72px; } h2 { font-size: clamp(2.25rem, 3.4vw, 3.25rem); margin-bottom: 28px; } .fields { display: grid; gap: 24px; } .fields .btn { justify-self: start; } label { display: grid; gap: 8px; font-weight: 600; } i { font-style: normal; font-weight: 400; color: var(--soft); } i::before { content: '· '; }
+  input, select, textarea { font: inherit; font-weight: 400; color: inherit; width: 100%; min-width: 0; min-height: 56px; padding: 12px 16px; border: 1px solid #77829f; border-radius: 0; background: var(--white); } textarea { display: block; resize: vertical; line-height: 1.5; } input:hover, select:hover, textarea:hover { border-color: var(--ink); } [aria-invalid='true'] { border: 2px solid var(--red); }
+  small { font-size: 1rem; font-weight: 500; color: var(--red); } .note { font-size: 1rem; color: var(--soft); } .note a:hover { color: var(--red); } .status:not(:empty) { margin-top: 20px; font-weight: 500; overflow-wrap: anywhere; } .status:focus { outline: 0; } .trap { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  @media (max-width: 860px) { .contact { grid-template-columns: minmax(0, 1fr); } .say { padding-right: var(--edge); padding-bottom: 64px; } .contact img { height: auto; max-height: none; position: static; } form { margin-top: 56px; } .fields .btn { justify-self: stretch; } }
+  @media (max-width: 420px) { .ways li { grid-template-columns: 6rem minmax(0, 1fr); } .ways a { font-size: 1.375rem; } }
 </style>

@@ -1,12 +1,12 @@
 ---
-/** The last thing on a page: one question and one button to Logan's Instagram messages. */
-import { site } from '../data/site';
+/** The last thing on a page: one question and one button to the Contact page. */
+import { url } from '../data/site';
 interface Props { heading: string }
 ---
 <section class="close wrap">
   <h2>{Astro.props.heading}</h2>
-  <div><p class="lede">I work in DC, Maryland and Virginia. Send me a message on Instagram and tell me about it.</p>
-  <a class="btn" href={site.instagram.message} target="_blank" rel="noopener">Message {site.instagram.handle}<span class="sr"> on Instagram (opens in a new tab)</span></a></div>
+  <div><p class="lede">I work in DC, Maryland and Virginia. Tell me about it and I’ll get back to you.</p>
+  <a class="btn" href={url('/contact/')}>Contact me</a></div>
 </section>
 <style>
   .close { display: grid; grid-template-columns: 7fr 5fr; gap: 40px clamp(40px, 7vw, 136px); align-items: end; padding-block: var(--space); }
