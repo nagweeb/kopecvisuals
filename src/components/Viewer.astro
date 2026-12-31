@@ -3,19 +3,30 @@
 ---
 <dialog class="view" aria-label="Photo">
   <figure><img alt="" /><figcaption><span data-cap></span><span data-count></span></figcaption></figure>
-  <button type="button" class="x" data-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19" /></svg></button>
+  <div class="tools">
+    <button type="button" data-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19" /></svg></button>
+    <button type="button" data-zoom aria-label="Zoom in" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13ZM15.5 15.5 21 21M7.5 10.5h6" /><path class="plus" d="M10.5 7.5v6" /></svg></button>
+    <button type="button" data-copy aria-label="Copy link to this photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="link" d="M10 14a4 4 0 0 0 5.7 0l3.5-3.5a4 4 0 0 0-5.7-5.7L12 6.3M14 10a4 4 0 0 0-5.7 0l-3.5 3.5a4 4 0 0 0 5.7 5.7l1.5-1.5" /><path class="done" d="m5 12.5 5 5L20 7" /></svg></button>
+  </div>
   <button type="button" class="prev" data-step="-1" aria-label="Previous photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8" /></svg></button>
   <button type="button" class="next" data-step="1" aria-label="Next photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 4 8 8-8 8" /></svg></button>
+  <p class="told" role="status" data-told></p>
   <p class="sr" aria-live="polite" data-say></p>
 </dialog>
 <script>import '../scripts/view';</script>
 <style>
-  .view { width: 100%; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: var(--black); color: var(--white); --ring: var(--white); overflow: hidden; overscroll-behavior: contain; touch-action: pan-y pinch-zoom; } .view::backdrop { background: var(--black); }
+  .view { --b: 56px; width: 100%; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: var(--black); color: var(--white); --ring: var(--white); overflow: hidden; overscroll-behavior: contain; touch-action: pan-y pinch-zoom; } .view::backdrop { background: var(--black); }
   .view[open] { animation: in 200ms var(--ease); } @keyframes in { from { opacity: 0; } }
-  figure { height: 100%; display: grid; grid-template-rows: minmax(0, 1fr) auto; padding: 24px 88px 0; } figure img { width: 100%; height: 100%; object-fit: contain; min-height: 0; background: center / contain no-repeat; }
+  figure { height: 100%; display: grid; grid-template-rows: minmax(0, 1fr) auto; padding: 24px 88px 0; } figure img { width: 100%; height: 100%; object-fit: contain; min-height: 0; background: center / contain no-repeat; cursor: zoom-in; transition: transform 320ms var(--ease); user-select: none; -webkit-user-select: none; -webkit-touch-callout: default; }
   figcaption { display: flex; justify-content: space-between; gap: 24px; padding: 16px 0 max(20px, env(safe-area-inset-bottom)); font-size: .9375rem; line-height: 1.4; } [data-count] { color: #b9bec9; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .view button { position: absolute; width: 56px; height: 56px; display: grid; place-items: center; } .view svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 2; }
-  .view button:hover { background: var(--white); color: var(--ink); } .view button:focus-visible { outline-offset: -4px; } .x { right: 16px; top: 16px; } .prev { left: 16px; top: calc(50% - 28px); } .next { right: 16px; top: calc(50% - 28px); }
-  @media (max-width: 760px) { figure { padding: 72px 0 72px; } figcaption { padding: 12px 20px 0; } .x { right: 8px; top: 8px; } .prev, .next { top: auto; bottom: max(8px, env(safe-area-inset-bottom)); } .prev { left: 8px; } .next { right: 8px; } }
-  @media (max-width: 760px) and (orientation: portrait) { figure img { object-position: 50% 50%; } }
+  .view button { width: var(--b); height: var(--b); display: grid; place-items: center; } .view svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 2; }
+  .view button:hover { background: var(--white); color: var(--ink); } .view button:focus-visible { outline-offset: -4px; }
+  .tools { position: absolute; z-index: 1; right: 16px; top: 16px; display: grid; } .prev, .next { position: absolute; z-index: 1; top: calc(50% - var(--b) / 2); } .prev { left: 16px; } .next { right: 16px; }
+  .done, .copied .link, [aria-pressed='true'] .plus { display: none; } .copied .done { display: inline; }
+  .told { position: absolute; z-index: 1; left: 50%; top: 24px; translate: -50% 0; padding: 10px 18px; background: var(--white); color: var(--ink); font-weight: 600; font-size: 1rem; line-height: 1.4; width: max-content; max-width: calc(100% - 32px); } .told:empty { display: none; }
+  /* Only the photo: after a tap on a phone, and while zoomed in. */
+  .bare figure { padding: 0; grid-template-rows: minmax(0, 1fr); } .bare figcaption, .bare .prev, .bare .next, .bare:not(.zoomed) .tools, .zoomed [data-copy] { display: none; }
+  .zoomed { touch-action: pinch-zoom; } .zoomed figure img { cursor: zoom-out; } .zoomed .tools { background: rgb(14 17 20 / .72); } .hold figure img { transition: none; }
+  @media (max-height: 480px) { .view { --b: 48px; } .tools { top: 8px; } }
+  @media (max-width: 760px) { figure { padding: 64px 0 72px; } figcaption { padding: 12px 20px 0; } .tools { display: flex; flex-direction: row-reverse; right: 8px; top: 4px; } .prev, .next { top: auto; bottom: max(8px, env(safe-area-inset-bottom)); } .prev { left: 8px; } .next { right: 8px; } .told { left: 12px; top: 10px; translate: none; max-width: calc(100% - 200px); } }
 </style>

@@ -1,12 +1,13 @@
 ---
-/** The last thing on a page: one question and one button to the Contact page. */
+/** The last thing on a page: one question and one button to the Contact page, with the right kind of project already chosen. */
 import { url } from '../data/site';
-interface Props { heading: string }
+interface Props { heading: string; text?: string; button?: string; kind?: string }
+const { heading, text = 'I work in DC, Maryland and Virginia. Tell me about it and I’ll get back to you.', button = 'Get in touch', kind } = Astro.props;
 ---
 <section class="close wrap">
-  <h2>{Astro.props.heading}</h2>
-  <div><p class="lede">I work in DC, Maryland and Virginia. Tell me about it and I’ll get back to you.</p>
-  <a class="btn" href={url('/contact/')}>Contact me</a></div>
+  <h2>{heading}</h2>
+  <div><p class="lede">{text}</p>
+  <a class="btn" href={url(`/contact/${kind ? `?for=${kind}` : ''}`)}>{button}</a></div>
 </section>
 <style>
   .close { display: grid; grid-template-columns: 7fr 5fr; gap: 40px clamp(40px, 7vw, 136px); align-items: end; padding-block: var(--space); }

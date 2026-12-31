@@ -18,11 +18,11 @@ const set = (name: string) => [800, 1080, 1353].map((w) => `${url(`/${name}-${w}
     <img class="shot back" src={url('/hero-1353.webp')} srcset={set('hero')} sizes={sizes} alt="Black and white photo of a football player in a white helmet and jersey looking down through the visor" width="1353" height="1787" fetchpriority="high" />
     <h1 translate="no"><span>Kopec</span> <span>Visuals</span></h1>
     <img class="shot front" src={url('/hero-front-1353.webp')} srcset={set('hero-front')} sizes={sizes} alt="" width="1353" height="1787" fetchpriority="high" />
-    <div class="say"><p>Photography</p><a class="btn" href={url('/gallery/')}>View portfolio</a></div>
+    <div class="say"><p>Sports, news and event photography <span>DC, Maryland and Virginia</span></p><a class="btn" href={url('/gallery/')}>View portfolio</a></div>
   </section>
 
-  <section class="three wrap" aria-labelledby="work">
-    <h2 class="sr" id="work">Portfolio</h2>
+  <section class="three wrap">
+    <header class="rule"><h2>From the sidelines to the streets</h2><p class="lede">{sets.reduce((n, s) => n + s.photos.length, 0)} photos in three collections.</p></header>
     <ul>{sets.map((s, i) => (
       <li><a href={url(`/gallery/${s.slug}/`)}>
         <span class="pic"><img src={photo(s.cover.id, 1200)} srcset={srcset(s.cover)} sizes={i ? '(max-width: 760px) 50vw, 34vw' : '(max-width: 760px) 100vw, 50vw'} alt="" style={`object-position:${s.at}`} width={s.cover.w} height={s.cover.h} loading="lazy" decoding="async" /></span>
@@ -32,7 +32,7 @@ const set = (name: string) => [800, 1080, 1353].map((w) => `${url(`/${name}-${w}
   </section>
 
   <section class="picks wrap">
-    <header><h2>A few favorites</h2><a class="more" href={url('/gallery/')}>See the gallery</a></header>
+    <header class="rule"><h2>Selected photographs</h2><a class="more" href={url('/gallery/')}>See the gallery</a></header>
     <Wall photos={picks} rows={[2, 4, 2]} />
     <Viewer />
   </section>
@@ -41,8 +41,8 @@ const set = (name: string) => [800, 1080, 1353].map((w) => `${url(`/${name}-${w}
     <img src={url('/logan-walking-1000.webp')} srcset={`${url('/logan-walking-560.webp')} 560w, ${url('/logan-walking-1000.webp')} 1000w`} sizes="(max-width: 760px) 100vw, 45vw" alt="Black and white photo of Logan Kopec walking beside a field with a camera and a media pass" width="1000" height="1333" loading="lazy" decoding="async" />
     <div>
       <h2>Hi, I’m Logan</h2>
-      <p class="lede">I’m a young, self-taught photographer with a passion for capturing the moments that often go unnoticed.</p>
-      <a class="btn white" href={url('/about/')}>More about me</a>
+      <p class="lede">I’m a self-taught photographer covering sports, news and events in DC, Maryland and Virginia.</p>
+      <a class="btn" href={url('/about/')}>More about me</a>
     </div>
   </section>
 
@@ -56,26 +56,32 @@ const set = (name: string) => [800, 1080, 1353].map((w) => `${url(`/${name}-${w}
   .back { z-index: 0; mask: linear-gradient(90deg, transparent, #000 26%, #000 58%, transparent 97%) intersect, linear-gradient(transparent 6%, #000 26%); } .front { z-index: 2; pointer-events: none; }
   h1 { position: absolute; z-index: 1; inset: calc(var(--y) + 5.6vw) var(--edge) auto; display: flex; justify-content: space-between; font-size: 13.9vw; font-weight: 700; line-height: .8; letter-spacing: -.012em; text-transform: uppercase; color: var(--white); white-space: nowrap; }
   .hero::after { content: ''; position: absolute; z-index: 3; inset: 55% 0 0; background: linear-gradient(transparent, rgb(14 17 20 / .82)); pointer-events: none; }
-  .say { position: absolute; z-index: 4; inset: auto var(--edge) clamp(28px, 4vw, 56px); display: flex; align-items: center; justify-content: space-between; gap: 24px; } .say p { font: 600 clamp(1.75rem, 2.8vw, 3rem)/1 var(--display); text-transform: uppercase; }
-  /* The one moment of motion: the name comes out from behind the player. */
-  h1 span { animation: out 1100ms var(--ease) both; } h1 span:first-child { --from: 42%; } h1 span:last-child { --from: -34%; } @keyframes out { from { transform: translateX(var(--from)); opacity: 0; } 30% { opacity: 1; } }
+  .say { position: absolute; z-index: 4; inset: auto var(--edge) clamp(28px, 4vw, 56px); display: flex; align-items: end; justify-content: space-between; gap: 24px; } .say p { font: 600 clamp(1.5rem, 2.3vw, 2.5rem)/1.05 var(--display); text-wrap: balance; } .say p span { display: block; margin-top: 8px; font: 500 clamp(1rem, 1.15vw, 1.25rem)/1.4 Barlow, sans-serif; }
+  /* The opening, 1.4 seconds: the photo comes up and settles, the name comes out from behind the player, then the menu and button. */
+  .shot { transform-origin: 53.1% 60%; animation: settle 1200ms var(--ease) both, up 420ms linear both; } @keyframes settle { from { transform: scale(1.035); } } @keyframes up { from { opacity: 0; } }
+  .say, :global(.top.over) { animation: up 500ms 900ms linear both; }
+  h1 span { animation: out 1100ms 180ms var(--ease) both; } h1 span:first-child { --from: 42%; } h1 span:last-child { --from: -34%; } @keyframes out { from { transform: translateX(var(--from)); opacity: 0; } 30% { opacity: 1; } }
 
-  .three { padding-top: var(--gap); padding-inline: var(--gap); max-width: none; } .three ul { display: grid; grid-template-columns: 2fr 1.12fr 1.12fr; gap: var(--gap); }
+  .three { padding-top: clamp(64px, 6.5vw, 112px); max-width: none; } .rule { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px 32px; margin-bottom: 36px; } .rule .lede { color: var(--soft); }
+  .three ul { display: grid; grid-template-columns: 2fr 1.12fr 1.12fr; gap: var(--gap); }
   .three a { display: block; text-decoration: none; } .pic { display: block; height: clamp(440px, 78svh, 900px); overflow: hidden; background: var(--tint); } .pic img { width: 100%; height: 100%; object-fit: cover; transition: transform var(--slow) var(--ease); }
   .three h3 { margin-top: 20px; width: fit-content; padding-bottom: 6px; background: linear-gradient(var(--red) 0 0) 0 100% / 0 3px no-repeat; transition: background-size 320ms var(--ease); } .three p { color: var(--soft); margin-top: 4px; }
   .three a:hover h3, .three a:focus-visible h3 { background-size: 100% 3px; } @media (hover: hover) { .three a:hover img { transform: scale(1.03); } }
 
-  .picks { padding-top: var(--space); padding-inline: var(--gap); max-width: none; } .picks header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px 32px; margin-bottom: 32px; padding-inline: calc(var(--edge) - var(--gap)); }
+  /* Each cover opens from the bottom as it comes into view. */
+  @supports (animation-timeline: view()) { @media (prefers-reduced-motion: no-preference) { .pic { animation: reveal linear both; animation-timeline: view(); animation-range: entry 0% entry 55%; } @keyframes reveal { from { clip-path: inset(22% 0 0); } to { clip-path: inset(0); } } } }
 
-  .who { display: grid; grid-template-columns: 5fr 6fr; margin-top: var(--space); background: var(--blue); color: var(--white); --ring: var(--white); } .who img { width: 100%; height: 100%; max-height: 1100px; object-fit: cover; }
-  .who div { display: grid; gap: 32px; justify-items: start; align-content: center; padding: 72px var(--edge) 72px clamp(32px, 7vw, 136px); } .who h2 { font-size: clamp(3.25rem, 8vw, 8rem); }
+  .picks { padding-top: var(--space); max-width: none; }
+
+  .who { display: grid; grid-template-columns: 5fr 6fr; margin-top: var(--space); background: var(--navy); color: var(--white); --ring: var(--white); } .who img { width: 100%; height: 100%; max-height: 1100px; object-fit: cover; }
+  .who div { display: grid; gap: 32px; justify-items: start; align-content: center; padding: 72px var(--edge) 72px clamp(32px, 7vw, 136px); } .who h2 { font-size: clamp(3.25rem, 8vw, 8rem); } .who .btn:hover { background: var(--white); color: var(--ink); }
 
   @media (max-width: 760px) {
     .hero { --h: min(100svh, 215vw); --w: 172vw; --x: 51vw; --y: calc(76px + 48vw); min-height: 0; }
     h1 { inset: 76px var(--edge) auto; display: block; } h1 span { display: block; width: fit-content; line-height: .78; } h1 span:first-child { font-size: 38.8vw; } h1 span:last-child { font-size: 30vw; margin-top: 2.500vw; }
-    .hero::after { inset: 44% 0 0; background: linear-gradient(transparent, rgb(14 17 20 / .86) 62%, rgb(14 17 20 / .94)); }
+    .hero::after { inset: 44% 0 0; background: linear-gradient(transparent, rgb(14 17 20 / .9) 58%, rgb(14 17 20 / .95)); }
     .say { flex-direction: column; align-items: stretch; gap: 20px; text-align: center; bottom: 24px; }
-    .three ul { grid-template-columns: 1fr 1fr; gap: 28px 6px; } .three, .picks { padding-inline: 6px; } .three { padding-top: 6px; } .three li:first-child { grid-column: 1 / -1; } .pic { height: auto; aspect-ratio: 2 / 3; } .three li:first-child .pic { aspect-ratio: 1; } .three h3 { margin: 14px 0 0 8px; } .three li:not(:first-child) h3 { font-size: 1.5rem; } .three p { margin-left: 8px; font-size: 1rem; }
-    .picks header { padding-inline: 14px; margin-bottom: 20px; } .who { grid-template-columns: minmax(0, 1fr); } .who div { padding: 56px var(--edge) 64px; }
+    .three ul { grid-template-columns: 1fr 1fr; gap: 28px 6px; } .three, .picks { padding-inline: 6px; } .rule { margin-inline: 14px; margin-bottom: 24px; } .three li:first-child { grid-column: 1 / -1; } .pic { height: auto; aspect-ratio: 2 / 3; } .three li:first-child .pic { aspect-ratio: 1; } .three h3 { margin: 14px 0 0 8px; } .three li:not(:first-child) h3 { font-size: 1.5rem; } .three p { margin-left: 8px; font-size: 1rem; }
+    .who { grid-template-columns: minmax(0, 1fr); } .who div { padding: 56px var(--edge) 64px; }
   }
 </style>

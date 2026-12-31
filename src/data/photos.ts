@@ -1,12 +1,14 @@
 import sizes from './sizes.json';
 
 export type Photo = { id: string; alt: string; note: string; w: number; h: number };
-export type Group = { name: string; photos: Photo[] };
-export type Set = { slug: string; name: string; short: string; intro: string; cover: Photo; at: string; groups: Group[]; photos: Photo[] };
+/** `where` and `text` show under a story's heading. Leave out anything that isn't certain, such as a date. */
+export type Story = { where: string; text: string };
+export type Group = { name: string; photos: Photo[]; story?: Story };
+export type Set = { slug: string; name: string; short: string; intro: string; close: { heading: string; text?: string; button: string }; cover: Photo; at: string; groups: Group[]; photos: Photo[] };
 
 const all = new Map<string, Photo>();
 /** Each line: the photo's name in public/photos, a description for people who can't see it, and a caption if it differs from the group's. */
-const group = (name: string, set: string, list: [key: string, alt: string, note?: string][]): Group => ({ name, photos: list.map(([key, alt, note = name]) => {
+const group = (name: string, set: string, list: [key: string, alt: string, note?: string][], story?: Story): Group => ({ name, story, photos: list.map(([key, alt, note = story ? `${name}, ${story.where}` : name]) => {
   const id = `${set}-${key}`, size = (sizes as unknown as Record<string, [number, number]>)[id];
   if (!size || all.has(id)) throw new Error(`${id} is ${size ? 'listed twice' : 'missing from public/photos'}`);
   const p = { id, alt, note, w: size[0], h: size[1] }; all.set(id, p); return p;
@@ -92,7 +94,7 @@ const sports = [
   ]),
 ];
 const news = [
-  group('House fire, Howard County, December 26, 2026', 'news', [
+  group('House fire', 'news', [
     ['0158', 'Firefighter in full gear walking past an engine at night'],
     ['0165', 'Ladder truck at work under the trees at night'],
     ['0168', 'Firefighter crossing a wet road, lit red by the trucks'],
@@ -104,7 +106,7 @@ const news = [
     ['0169', 'Tower 10 ladder stretching across the frame'],
     ['0170', 'Fire engine parked in front of a house with smoke above the roof'],
     ['0018', 'Ladder marked Howard County Fire and Rescue Truck 7 against a red sky'],
-  ]),
+  ], { where: 'Howard County, Maryland, December 26, 2026', text: 'County fire crews working a house fire after dark.' }),
   group('New York City', 'news', [
     ['9693', 'People walking down a closed avenue between tall buildings and flags'],
     ['9988', 'Back of a New York fire truck driving down an avenue'],
@@ -112,10 +114,10 @@ const news = [
     ['9689', 'Empty avenue with crowds waiting behind barriers on both sides'],
     ['0045', 'Side of a red FDNY fire truck'],
     ['9670', 'People crossing the street in front of a dark glass building'],
-  ]),
+  ], { where: 'Midtown Manhattan', text: 'A closed avenue, the crowds along it and the city’s fire trucks.' }),
 ];
 const events = [
-  group('Lisbon Christmas Parade, December 2026', 'events', [
+  group('Lisbon Christmas Parade', 'events', [
     ['9857', 'DJ in a Santa coat waving from a parade float beside a giant inflatable Santa'],
     ['9868', 'Person dressed as the Grinch standing in a decorated cage carried by a loader'],
     ['9865', 'DJ in a Santa suit pointing up at the Grinch in the cage'],
@@ -124,7 +126,7 @@ const events = [
     ['9856', 'Truck driving between two lines of people under an American flag'],
     ['9855', 'Close-up of the Grinch waving through the bars of the cage'],
     ['9871', 'Truck with a wreath on the front under an American flag'],
-  ]),
+  ], { where: 'Lisbon, Maryland, December 2026', text: 'Tractors, trucks, a DJ on a float and the Grinch in a cage.' }),
   group('Baltimore and the holidays', 'events', [
     ['k9500', 'Marching band and a large crowd filling Ravenswalk, seen from above', ravens],
     ['k9390', 'Group of Ravens fans in jerseys posing together', ravens],
@@ -133,11 +135,11 @@ const events = [
 ];
 const pics = (g: Group[]) => g.flatMap((x) => x.photos), get = (id: string) => { const p = all.get(id); if (!p) throw new Error(`${id} is not in the list`); return p; };
 export const sets: Set[] = [
-  { slug: 'sports', name: 'Sports photography', short: 'Sports', cover: get('sports-k6229'), at: '50% 82%', intro: 'Football, basketball, soccer, lacrosse and baseball, from the sideline to the trophy.', groups: sports, photos: pics(sports) },
-  { slug: 'photojournalism', name: 'Photojournalism', short: 'Photojournalism', cover: get('news-0158'), at: '50% 60%', intro: 'What happened, photographed while it was happening.', groups: news, photos: pics(news) },
-  { slug: 'events', name: 'Event photography', short: 'Events', cover: get('events-9868'), at: '50% 55%', intro: 'Parades, game days and the people who show up for them.', groups: events, photos: pics(events) },
+  { slug: 'sports', name: 'Sports photography', short: 'Sports', cover: get('sports-k6229'), at: '50% 82%', intro: 'Football, basketball, soccer, lacrosse and baseball, from the sideline to the trophy.', close: { heading: 'Have a game coming up?', button: 'Ask about your game' }, groups: sports, photos: pics(sports) },
+  { slug: 'photojournalism', name: 'Photojournalism', short: 'Photojournalism', cover: get('news-0158'), at: '50% 60%', intro: 'Local news, emergency response and everyday life, from Howard County to New York City.', close: { heading: 'Have a story to cover?', text: 'For editorial assignments, photo licensing and publication, get in touch.', button: 'Editorial inquiries' }, groups: news, photos: pics(news) },
+  { slug: 'events', name: 'Event photography', short: 'Events', cover: get('events-9857'), at: '66% 50%', intro: 'Parades, game days and the people who show up for them.', close: { heading: 'Planning an event?', button: 'Ask about your event' }, groups: events, photos: pics(events) },
 ];
 /** The first gallery page: a few favorites from every set. */
 export const mixed: Photo[] = ['sports-1859', 'events-9857', 'news-0158', 'sports-k6229', 'news-0165', 'sports-9461', 'events-9868', 'sports-9881', 'news-9693', 'sports-6925', 'news-0168', 'sports-k5405', 'events-9862', 'sports-9110', 'news-9988', 'sports-6787', 'sports-9441', 'news-0174'].map(get);
-/** The home page, in rows of two, four and two. */
-export const home: Photo[] = ['news-0167', 'sports-9461', 'sports-9881', 'sports-6925', 'sports-k5967', 'sports-k5405', 'sports-9110', 'news-9693'].map(get);
+/** The home page, in rows of two, four and two: four sports, two news and two event photos. */
+export const home: Photo[] = ['news-0167', 'sports-9461', 'sports-9881', 'sports-6925', 'events-k9500', 'sports-k5405', 'events-9862', 'news-9693'].map(get);

@@ -5,8 +5,8 @@ import Close from './Close.astro';
 import Viewer from './Viewer.astro';
 import { sets, type Group } from '../data/photos';
 import { site, url, photo } from '../data/site';
-interface Props { title: string; heading: string; intro: string; description: string; groups: Group[]; slug?: string }
-const { title, heading, intro, description, groups, slug = '' } = Astro.props;
+interface Props { title: string; heading: string; intro: string; description: string; groups: Group[]; slug?: string; close?: { heading: string; text?: string; button: string } }
+const { title, heading, intro, description, groups, slug = '', close = { heading: 'Want photos like these?', button: 'Get in touch' } } = Astro.props;
 const photos = groups.flatMap((g) => g.photos), key = (name: string) => name.toLowerCase().replace(/[^a-z]+/g, '-');
 const abs = (path: string) => new URL(path, Astro.site).href;
 const tabs = [{ slug: '', short: 'Highlights' }, ...sets], to = (s: string) => url(s ? `/gallery/${s}/` : '/gallery/');
@@ -16,19 +16,37 @@ const schema = { '@context': 'https://schema.org', '@type': 'ImageGallery', name
   <div class="page wrap">
     <header><h1>{heading}</h1><p class="lede">{intro}</p></header>
     <nav class="tabs" aria-label="Gallery"><ul>{tabs.map((t) => <li><a href={to(t.slug)} aria-current={t.slug === slug ? 'page' : undefined}>{t.short}</a></li>)}</ul></nav>
-    {slug === 'sports' && <nav class="jump" aria-label="Sports"><ul>{groups.map((g) => <li><a href={`#${key(g.name)}`}>{g.name} <span>{g.photos.length}</span></a></li>)}</ul></nav>}
-    {groups.map((g, i) => <section class="group" id={groups.length > 1 ? key(g.name) : undefined}>{groups.length > 1 && <h2>{g.name}</h2>}<Wall photos={g.photos} first={i === 0} /></section>)}
+    {slug === 'sports' && <nav class="jump" aria-label="Sports" data-jump><ul data-scroll>{groups.map((g) => <li><a href={`#${key(g.name)}`}><b>{g.name}</b> <span>{g.photos.length}</span></a></li>)}</ul><a class="up" href="#top" aria-label="Back to top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5M5 12l7-7 7 7" /></svg></a></nav>}
+    {groups.map((g, i) => <section class="group" id={groups.length > 1 ? key(g.name) : undefined}>{groups.length > 1 && <header class="rule"><h2>{g.name}</h2>{g.story && <div><p>{g.story.where}</p><p>{g.story.text} Photos by {site.person}.</p></div>}</header>}<Wall photos={g.photos} first={i === 0} /></section>)}
     <Viewer />
   </div>
-  <Close heading="Want photos like these?" />
+  <Close {...close} kind={slug || undefined} />
 </Base>
+<script>
+  // The sport on screen is marked in the bar, and the bar scrolls to keep it in view.
+  const bar = document.querySelector<HTMLElement>('[data-jump]');
+  if (bar) {
+    const row = bar.querySelector('ul')!, links = [...row.querySelectorAll('a')];
+    const see = () => {
+      const now = links.filter((a) => document.getElementById(a.hash.slice(1))!.getBoundingClientRect().top < innerHeight * 0.4).at(-1);
+      bar.classList.toggle('stuck', bar.getBoundingClientRect().top <= 0); if (now?.getAttribute('aria-current')) return;
+      links.forEach((a) => a === now ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')); if (now) row.scrollTo({ left: now.offsetLeft - row.offsetLeft - 48 }); else row.scrollTo({ left: 0 });
+    };
+    addEventListener('scroll', () => requestAnimationFrame(see), { passive: true }); see();
+  }
+</script>
 <style>
-  .page { padding-inline: var(--gap); max-width: none; padding-bottom: 0; } header, .tabs, .jump { padding-inline: calc(var(--edge) - var(--gap)); }
+  .page { max-width: none; padding-bottom: 0; }
   header { display: grid; grid-template-columns: 7fr 5fr; gap: 20px clamp(40px, 7vw, 136px); align-items: end; }
   .tabs { margin: clamp(32px, 4vw, 64px) 0 24px; } .tabs ul { display: flex; flex-wrap: wrap; gap: 0 36px; border-bottom: 1px solid var(--line); }
   .tabs a { display: inline-flex; align-items: center; min-height: 56px; font: 600 1.625rem/1 var(--display); text-decoration: none; color: var(--soft); border-bottom: 4px solid transparent; margin-bottom: -1px; transition: color var(--fast), border-color var(--fast); }
   .tabs a:hover { color: var(--ink); border-color: var(--line); } .tabs a[aria-current] { color: var(--ink); border-color: var(--red); }
-  .jump { margin-bottom: 24px; } .jump ul { display: flex; flex-wrap: wrap; gap: 0 28px; } .jump a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-weight: 500; text-decoration: none; } .jump a:hover { color: var(--red); text-decoration: underline; text-underline-offset: 6px; } .jump span { color: var(--soft); font-weight: 400; font-variant-numeric: tabular-nums; }
-  .group h2 { font-size: clamp(2.25rem, 3.8vw, 4rem); margin: 40px calc(var(--edge) - var(--gap)) 20px; } .group + .group h2 { margin-top: clamp(80px, 8vw, 128px); }
-  @media (max-width: 760px) { .page { padding-inline: 6px; } header, .tabs, .jump { padding-inline: 14px; } .group h2 { margin-inline: 14px; } header { grid-template-columns: minmax(0, 1fr); } .tabs ul { gap: 0 24px; } .tabs a { font-size: 1.4375rem; min-height: 48px; } }
+  /* The list of sports stays at the top while you scroll. */
+  .jump { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 16px; background: var(--white); margin-inline: calc(var(--edge) * -1); padding: 6px var(--edge); } .jump.stuck { box-shadow: 0 1px 0 var(--line); } :global(html:has(.jump)) { scroll-padding-top: 88px; }
+  .jump ul { flex: 1; display: flex; gap: 0 28px; overflow-x: auto; scrollbar-width: none; } .jump a { display: inline-flex; align-items: center; gap: 6px; min-height: 48px; font-weight: 500; text-decoration: none; white-space: nowrap; } .jump a:focus-visible { outline-offset: -3px; } .jump b { font-weight: inherit; padding: 4px 0; background: linear-gradient(var(--red) 0 0) 0 100% / 0 2px no-repeat; } .jump a:hover b, .jump [aria-current] b { background-size: 100% 2px; } .jump span { color: var(--soft); font-weight: 400; font-variant-numeric: tabular-nums; }
+  .up { width: 48px; justify-content: center; visibility: hidden; } .stuck .up { visibility: visible; } .up:hover { color: var(--red); } .up svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; }
+  .group .rule { margin: 40px 0 28px; } .tabs ~ .group:not(.group ~ .group) .rule { border: 0; padding: 0; } .tabs ~ .group:not(.group ~ .group) .rule::before { display: none; } .group + .group .rule { margin-top: clamp(80px, 8vw, 128px); } .group h2 { font-size: clamp(2.25rem, 3.8vw, 4rem); } .rule div { display: grid; gap: 4px; } .rule p:first-child { font-weight: 600; } .rule p + p { color: var(--soft); }
+  @media (max-width: 760px) { .page { padding-inline: 6px; } .page > header, .tabs, .group .rule { margin-inline: 14px; } .jump { margin-inline: -6px; padding-inline: 20px 8px; } .jump ul { gap: 0 22px; padding-right: 32px; mask: linear-gradient(90deg, #000 calc(100% - 36px), transparent); } header { grid-template-columns: minmax(0, 1fr); } .tabs ul { gap: 0 24px; } .tabs a { font-size: 1.4375rem; min-height: 48px; } }
+  /* Phones: the four categories sit two by two. */
+  @media (max-width: 560px) { .tabs ul { display: grid; grid-template-columns: 1fr 1fr; gap: 0 20px; border-bottom: 0; } .tabs a { display: flex; margin: 0; border-bottom-width: 3px; border-color: var(--line); } }
 </style>

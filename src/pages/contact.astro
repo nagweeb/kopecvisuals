@@ -3,7 +3,8 @@ import Base from '../layouts/Base.astro';
 import { sets } from '../data/photos';
 import { site, url, photo, srcset } from '../data/site';
 const pic = sets[0].photos.find((p) => p.id === 'sports-9110')!;
-const kinds = [...sets.map((s) => s.name), 'Senior photos', 'Something else'];
+/** What someone can ask for. The first word is what a link uses to choose it, like /contact/?for=sports */
+const kinds = [['sports', 'Sports photography'], ['events', 'Event photography'], ['photojournalism', 'Editorial or photo licensing'], ['senior', 'Senior photos'], ['other', 'Something else']];
 ---
 <Base title="Contact Logan Kopec | Kopec Visuals" description="Book Logan Kopec for sports, news, event and senior photos in DC, Maryland and Virginia. Call, text, email or message on Instagram.">
   <div class="contact">
@@ -20,8 +21,11 @@ const kinds = [...sets.map((s) => s.name), 'Senior photos', 'Something else'];
         <div class="fields" data-fields>
           <label>Your name <input name="name" autocomplete="name" maxlength="100" required aria-describedby="e-name" /><small id="e-name" hidden>Add your name so I know who’s writing</small></label>
           <label>Your email <input name="email" type="email" autocomplete="email" spellcheck="false" maxlength="200" required aria-describedby="e-email" /><small id="e-email" hidden>Add an email I can answer, like name@example.com</small></label>
-          <label><span>What do you need? <i>optional</i></span> <select name="kind"><option value="">Choose one</option>{kinds.map((k) => <option>{k}</option>)}</select></label>
-          <label><span>Message <i>the date and place help</i></span> <textarea name="message" rows="5" maxlength="3000" required aria-describedby="e-message"></textarea><small id="e-message" hidden>Write a sentence about what you need</small></label>
+          <label><span>What do you need? <i>optional</i></span> <select name="kind"><option value="">Choose one</option>{kinds.map(([key, name]) => <option data-for={key}>{name}</option>)}</select></label>
+          <label><span>Date <i>optional</i></span> <input name="date" type="date" /></label>
+          <label><span>Place <i>optional</i></span> <input name="place" maxlength="200" /></label>
+          <label><span>Team or school <i>optional</i></span> <input name="team" autocomplete="organization" maxlength="200" /></label>
+          <label class="all">Message <textarea name="message" rows="5" maxlength="3000" required aria-describedby="e-message"></textarea><small id="e-message" hidden>Write a sentence about what you need</small></label>
           <p class="trap" aria-hidden="true"><label>Leave this empty <input name="_gotcha" tabindex="-1" autocomplete="off" /></label></p>
           <p class="note">Used only to answer you. Formspree delivers it. <a href={url('/privacy/')}>How it’s handled</a></p>
           <button class="btn" type="submit">Send message</button>
@@ -37,6 +41,7 @@ const kinds = [...sets.map((s) => s.name), 'Senior photos', 'Something else'];
   import { site } from '../data/site';
   const form = document.querySelector<HTMLFormElement>('[data-form]');
   if (form) {
+    const asked = new URLSearchParams(location.search).get('for'), pick = [...form.querySelectorAll('option')].find((o) => asked && o.dataset.for === asked); if (pick) pick.selected = true;
     const say = form.querySelector<HTMLElement>('[data-status]')!, button = form.querySelector<HTMLButtonElement>('[type=submit]')!, need = [...form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('[required]')]; let busy = false;
     const mark = (f: (typeof need)[number]) => { const v = f.value.trim(), bad = f.name === 'email' ? !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) : !v; document.getElementById(f.getAttribute('aria-describedby')!)!.hidden = !bad; f.setAttribute('aria-invalid', String(bad)); return bad; };
     need.forEach((f) => { f.addEventListener('input', () => { if (f.getAttribute('aria-invalid') === 'true') mark(f); }); f.addEventListener('blur', () => { if (f.value.trim()) mark(f); }); });
@@ -56,9 +61,10 @@ const kinds = [...sets.map((s) => s.name), 'Senior photos', 'Something else'];
   .say { padding: clamp(40px, 5vw, 88px) clamp(32px, 6vw, 112px) 96px var(--edge); } .lede { margin: 28px 0 36px; } .quote { color: var(--soft); margin-top: 32px; }
   .ways li { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); align-items: center; padding: 10px 0; border-top: 1px solid var(--line); } .ways li:last-child { border-bottom: 1px solid var(--line); } .ways li > span { color: var(--soft); }
   .ways a { display: inline-flex; align-items: center; min-height: 48px; width: fit-content; font: 600 clamp(1.5rem, 2.1vw, 2rem)/1.1 var(--display); text-decoration-color: var(--red); text-decoration-thickness: 2px; text-underline-offset: 6px; overflow-wrap: anywhere; } .ways a:hover { color: var(--red); }
-  form { margin-top: 72px; } h2 { font-size: clamp(2.25rem, 3.4vw, 3.25rem); margin-bottom: 28px; } .fields { display: grid; gap: 24px; } .fields .btn { justify-self: start; } label { display: grid; gap: 8px; font-weight: 600; } i { font-style: normal; font-weight: 400; color: var(--soft); } i::before { content: '· '; }
+  form { margin-top: 72px; } h2 { font-size: clamp(2.25rem, 3.4vw, 3.25rem); margin-bottom: 28px; } .fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 20px; align-items: start; } .all, .note, .fields .btn { grid-column: 1 / -1; } input[type='date'] { appearance: none; -webkit-appearance: none; } .fields .btn { justify-self: start; } label { display: grid; gap: 8px; font-weight: 600; } i { font-style: normal; font-weight: 400; color: var(--soft); } i::before { content: '· '; }
   input, select, textarea { font: inherit; font-weight: 400; color: inherit; width: 100%; min-width: 0; min-height: 56px; padding: 12px 16px; border: 1px solid #77829f; border-radius: 0; background: var(--white); } textarea { display: block; resize: vertical; line-height: 1.5; } input:hover, select:hover, textarea:hover { border-color: var(--ink); } [aria-invalid='true'] { border: 2px solid var(--red); }
   small { font-size: 1rem; font-weight: 500; color: var(--red); } .note { font-size: 1rem; color: var(--soft); } .note a:hover { color: var(--red); } .status:not(:empty) { margin-top: 20px; font-weight: 500; overflow-wrap: anywhere; } .status:focus { outline: 0; } .trap { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   @media (max-width: 860px) { .contact { grid-template-columns: minmax(0, 1fr); } .say { padding-right: var(--edge); padding-bottom: 64px; } .contact img { height: auto; max-height: none; position: static; } form { margin-top: 56px; } .fields .btn { justify-self: stretch; } }
+  @media (max-width: 1100px) { .fields { grid-template-columns: minmax(0, 1fr); } }
   @media (max-width: 420px) { .ways li { grid-template-columns: 6rem minmax(0, 1fr); } .ways a { font-size: 1.375rem; } }
 </style>

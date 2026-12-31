@@ -25,6 +25,8 @@ Cloudflare (Worker `kopecvisuals`, build command `npm run build`, settings in `w
 | Email, Instagram, phone number | `src/data/site.ts` |
 | Photos, their captions and order | `src/data/photos.ts` |
 | Services on the About page | `src/data/services.ts` |
+| Question and button at the end of each gallery page | `close` in `src/data/photos.ts` |
+| KV mark | `src/components/Mark.astro` and `public/favicon.svg` |
 | Privacy, photo removal and photo use | `src/pages/privacy.astro`. Update it and its date if the site starts using a form service, analytics or a shop. |
 
 **Add photos:** put the original files in `originals/drive/sports`, `news` or `events` (kept off GitHub), run
@@ -49,9 +51,9 @@ node scripts/look.mjs    # pictures of every page in qa/
 node scripts/og.mjs      # remakes the share picture from the home page
 ```
 
-Colors are at the top of `src/styles/global.css`: white page, blue ink `--ink`, blue `--blue`, red `--red`.
+Colors are at the top of `src/styles/global.css`: white page, blue ink `--ink`, navy `--navy`, red `--red`.
 
-The Contact page shows phone, email and Instagram, and a form. The form sends to Formspree (address in `src/data/site.ts`). CAPTCHA must stay off there, or the form can't send. The Formspree project only accepts messages from `kopecvisuals.nagweeb.workers.dev`, so change "Restrict Submissions to Domain" when the site gets its own address.
+The Contact page shows phone, email and Instagram, and a form. The form sends to Formspree (address in `src/data/site.ts`). CAPTCHA must stay off there, or the form can't send. A link like `/contact/?for=sports` opens the form with that kind of project chosen (`sports`, `events`, `photojournalism`, `senior`, `other`). The Formspree project only accepts messages from `kopecvisuals.nagweeb.workers.dev`, so change "Restrict Submissions to Domain" when the site gets its own address.
 
 The home page photo has two layers with the name between them. `node scripts/hero.mjs` makes them from the original and `originals/hero-player.png` (background removed at cutsubject.com).
 
