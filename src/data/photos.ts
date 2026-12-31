@@ -1,6 +1,6 @@
 import sizes from './sizes.json';
 
-export type Photo = { id: string; alt: string; note: string; w: number; h: number };
+export type Photo = { id: string; alt: string; note: string; where?: string; w: number; h: number };
 /** `where` and `text` show under a story's heading. Leave out anything that isn't certain, such as a date. */
 export type Story = { where: string; text: string };
 export type Group = { name: string; photos: Photo[]; story?: Story };
@@ -8,10 +8,10 @@ export type Set = { slug: string; name: string; short: string; intro: string; cl
 
 const all = new Map<string, Photo>();
 /** Each line: the photo's name in public/photos, a description for people who can't see it, and a caption if it differs from the group's. */
-const group = (name: string, set: string, list: [key: string, alt: string, note?: string][], story?: Story): Group => ({ name, story, photos: list.map(([key, alt, note = story ? `${name}, ${story.where}` : name]) => {
+const group = (name: string, set: string, list: [key: string, alt: string, note?: string][], story?: Story): Group => ({ name, story, photos: list.map(([key, alt, note]) => {
   const id = `${set}-${key}`, size = (sizes as unknown as Record<string, [number, number]>)[id];
   if (!size || all.has(id)) throw new Error(`${id} is ${size ? 'listed twice' : 'missing from public/photos'}`);
-  const p = { id, alt, note, w: size[0], h: size[1] }; all.set(id, p); return p;
+  const p = { id, alt, note: note ?? name, where: note ? undefined : story?.where, w: size[0], h: size[1] }; all.set(id, p); return p;
 }) });
 const ravens = 'Ravens game day, Baltimore';
 
@@ -106,15 +106,15 @@ const news = [
     ['0169', 'Tower 10 ladder stretching across the frame'],
     ['0170', 'Fire engine parked in front of a house with smoke above the roof'],
     ['0018', 'Ladder marked Howard County Fire and Rescue Truck 7 against a red sky'],
-  ], { where: 'Howard County, Maryland, December 26, 2026', text: 'County fire crews working a house fire after dark.' }),
-  group('New York City', 'news', [
+  ], { where: 'Howard County, Maryland, December 26, 2026', text: 'Firefighters respond to a house fire after dark, with engines, tankers and ladder trucks lining a wet road.' }),
+  group('Streets of Manhattan', 'news', [
     ['9693', 'People walking down a closed avenue between tall buildings and flags'],
     ['9988', 'Back of a New York fire truck driving down an avenue'],
     ['9692', 'Person dressed as the Grinch driving a pink pedicab past people taking photos'],
     ['9689', 'Empty avenue with crowds waiting behind barriers on both sides'],
     ['0045', 'Side of a red FDNY fire truck'],
     ['9670', 'People crossing the street in front of a dark glass building'],
-  ], { where: 'Midtown Manhattan', text: 'A closed avenue, the crowds along it and the city’s fire trucks.' }),
+  ], { where: 'New York City', text: 'An avenue closed to cars, the crowds that filled it and the fire trucks passing through.' }),
 ];
 const events = [
   group('Lisbon Christmas Parade', 'events', [
@@ -126,7 +126,7 @@ const events = [
     ['9856', 'Truck driving between two lines of people under an American flag'],
     ['9855', 'Close-up of the Grinch waving through the bars of the cage'],
     ['9871', 'Truck with a wreath on the front under an American flag'],
-  ], { where: 'Lisbon, Maryland, December 2026', text: 'Tractors, trucks, a DJ on a float and the Grinch in a cage.' }),
+  ], { where: 'Lisbon, Maryland, December 2026', text: 'Tractors, trucks and a caged Grinch roll through town for the yearly Farmers Feed the Hungry parade, which supports local food charities and the volunteer fire company.' }),
   group('Baltimore and the holidays', 'events', [
     ['k9500', 'Marching band and a large crowd filling Ravenswalk, seen from above', ravens],
     ['k9390', 'Group of Ravens fans in jerseys posing together', ravens],
@@ -142,4 +142,4 @@ export const sets: Set[] = [
 /** The first gallery page: a few favorites from every set. */
 export const mixed: Photo[] = ['sports-1859', 'events-9857', 'news-0158', 'sports-k6229', 'news-0165', 'sports-9461', 'events-9868', 'sports-9881', 'news-9693', 'sports-6925', 'news-0168', 'sports-k5405', 'events-9862', 'sports-9110', 'news-9988', 'sports-6787', 'sports-9441', 'news-0174'].map(get);
 /** The home page, in rows of two, four and two: four sports, two news and two event photos. */
-export const home: Photo[] = ['news-0167', 'sports-9461', 'sports-9881', 'sports-6925', 'events-k9500', 'sports-k5405', 'events-9862', 'news-9693'].map(get);
+export const home: Photo[] = ['news-0167', 'sports-9461', 'sports-9881', 'sports-6925', 'events-k9500', 'sports-9120', 'events-9874', 'news-9693'].map(get);

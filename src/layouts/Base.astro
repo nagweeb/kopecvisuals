@@ -41,6 +41,7 @@ const nav = [['Gallery', '/gallery/'], ['About', '/about/'], ['Contact', '/conta
     </header>
     <main id="main"><slot /></main>
     <footer class="foot">
+      {!home && <p class="big" aria-hidden="true" translate="no"><span>Kopec</span> <span>Visuals</span></p>}
       <p><Mark />© 2026 {site.person}</p>
       <ul>
         <li><a href={site.instagram.url} target="_blank" rel="noopener">Instagram<Out /></a></li>

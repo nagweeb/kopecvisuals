@@ -26,6 +26,7 @@ Cloudflare (Worker `kopecvisuals`, build command `npm run build`, settings in `w
 | Photos, their captions and order | `src/data/photos.ts` |
 | Services on the About page | `src/data/services.ts` |
 | Question and button at the end of each gallery page | `close` in `src/data/photos.ts` |
+| Questions on the Contact page | `questions` in `src/pages/contact.astro` |
 | KV mark | `src/components/Mark.astro` and `public/favicon.svg` |
 | Privacy, photo removal and photo use | `src/pages/privacy.astro`. Update it and its date if the site starts using a form service, analytics or a shop. |
 

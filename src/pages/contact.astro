@@ -5,6 +5,13 @@ import { site, url, photo, srcset } from '../data/site';
 const pic = sets[0].photos.find((p) => p.id === 'sports-9110')!;
 /** What someone can ask for. The first word is what a link uses to choose it, like /contact/?for=sports */
 const kinds = [['sports', 'Sports photography'], ['events', 'Event photography'], ['photojournalism', 'Editorial or photo licensing'], ['senior', 'Senior photos'], ['other', 'Something else']];
+/** Only answers that are already settled. Add delivery time and starting price here once they are. */
+const questions: [string, string, [string, string]?][] = [
+  ['Where do you work?', 'DC, Maryland and Virginia.'],
+  ['How much does it cost?', 'Every quote is personal and based on your project. The date, the place and what you want photographed help me give you one.'],
+  ['Can I use a photo from this site?', 'Please ask first, whether it’s to repost, print or publish. Say which photo and what it’s for.', ['How the photos may be used', '/privacy/']],
+  ['Can you take down a photo of me or my child?', 'Yes, and you don’t need to give a reason.', ['How to ask', '/privacy/#removal']],
+];
 ---
 <Base title="Contact Logan Kopec | Kopec Visuals" description="Book Logan Kopec for sports, news, event and senior photos in DC, Maryland and Virginia. Call, text, email or message on Instagram.">
   <div class="contact">
@@ -32,7 +39,9 @@ const kinds = [['sports', 'Sports photography'], ['events', 'Event photography']
         </div>
         <p class="status" role="status" tabindex="-1" data-status></p>
       </form>
-      <p class="quote">Every quote is personal and based on your project.</p>
+      <section class="ask"><h2>Before you write</h2>
+        {questions.map(([q, a, link]) => <details><summary>{q}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /><path class="v" d="M12 5v14" /></svg></summary><p>{a}{link && <> <a href={url(link[1])}>{link[0]}</a></>}</p></details>)}
+      </section>
     </div>
     <img src={photo(pic.id, 1200)} srcset={srcset(pic)} sizes="(max-width: 860px) 100vw, 46vw" alt={pic.alt} width={pic.w} height={pic.h} fetchpriority="high" />
   </div>
@@ -58,9 +67,11 @@ const kinds = [['sports', 'Sports photography'], ['events', 'Event photography']
 </script>
 <style>
   .contact { display: grid; grid-template-columns: 1fr 46%; align-items: start; } .contact img { width: 100%; height: max(calc(100svh - 80px), 720px); max-height: 1100px; object-fit: cover; object-position: 50% 78%; position: sticky; top: 0; }
-  .say { padding: clamp(40px, 5vw, 88px) clamp(32px, 6vw, 112px) 96px var(--edge); } .lede { margin: 28px 0 36px; } .quote { color: var(--soft); margin-top: 32px; }
+  .say { padding: clamp(40px, 5vw, 88px) clamp(32px, 6vw, 112px) 96px var(--edge); } .lede { margin: 28px 0 36px; }
   .ways li { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); align-items: center; padding: 10px 0; border-top: 1px solid var(--line); } .ways li:last-child { border-bottom: 1px solid var(--line); } .ways li > span { color: var(--soft); }
   .ways a { display: inline-flex; align-items: center; min-height: 48px; width: fit-content; font: 600 clamp(1.5rem, 2.1vw, 2rem)/1.1 var(--display); text-decoration-color: var(--red); text-decoration-thickness: 2px; text-underline-offset: 6px; overflow-wrap: anywhere; } .ways a:hover { color: var(--red); }
+  .ask { margin-top: 72px; } details { border-top: 1px solid var(--line); } details:last-child { border-bottom: 1px solid var(--line); } summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; font-weight: 600; cursor: pointer; list-style: none; } summary::-webkit-details-marker { display: none; } summary:hover { color: var(--red); }
+  summary svg { flex: none; width: 24px; height: 24px; fill: none; stroke: var(--red); stroke-width: 2; } details[open] .v { display: none; } details p { color: var(--soft); padding-bottom: 24px; max-width: 56ch; } details a { color: var(--ink); display: inline-block; } details a:hover { color: var(--red); }
   form { margin-top: 72px; } h2 { font-size: clamp(2.25rem, 3.4vw, 3.25rem); margin-bottom: 28px; } .fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 20px; align-items: start; } .all, .note, .fields .btn { grid-column: 1 / -1; } input[type='date'] { appearance: none; -webkit-appearance: none; } .fields .btn { justify-self: start; } label { display: grid; gap: 8px; font-weight: 600; } i { font-style: normal; font-weight: 400; color: var(--soft); } i::before { content: '· '; }
   input, select, textarea { font: inherit; font-weight: 400; color: inherit; width: 100%; min-width: 0; min-height: 56px; padding: 12px 16px; border: 1px solid #77829f; border-radius: 0; background: var(--white); } textarea { display: block; resize: vertical; line-height: 1.5; } input:hover, select:hover, textarea:hover { border-color: var(--ink); } [aria-invalid='true'] { border: 2px solid var(--red); }
   small { font-size: 1rem; font-weight: 500; color: var(--red); } .note { font-size: 1rem; color: var(--soft); } .note a:hover { color: var(--red); } .status:not(:empty) { margin-top: 20px; font-weight: 500; overflow-wrap: anywhere; } .status:focus { outline: 0; } .trap { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

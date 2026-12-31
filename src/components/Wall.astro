@@ -14,7 +14,7 @@ const tall = photos.filter((p) => p.w <= p.h), solo = tall.length % 2 ? tall.at(
 ---
 <ul class="wall">
   {photos.map((p, i) => { const wide = p.w > p.h || p.id === solo; return (
-    <li class:list={{ wide: p.w > p.h, solo: p.id === solo }} style={`--r:${ratio[i].toFixed(4)};--s:${row[i].s.toFixed(4)};--n:${row[i].n}`}><a href={photo(p.id, 2000)} data-photo={p.id} data-note={p.note} data-w={p.w} data-h={p.h}>
+    <li class:list={{ wide: p.w > p.h, solo: p.id === solo }} style={`--r:${ratio[i].toFixed(4)};--s:${row[i].s.toFixed(4)};--n:${row[i].n}`}><a href={photo(p.id, 2000)} data-photo={p.id} data-note={p.note} data-where={p.where} data-w={p.w} data-h={p.h}>
       <img src={photo(p.id, 1200)} srcset={srcset(p, [640, 1200])} sizes={`(max-width: 760px) ${wide ? 100 : 50}vw, ${Math.ceil(100 * ratio[i] / row[i].s)}vw`} alt={p.alt} width={p.w} height={p.h} loading={first && i < 4 ? 'eager' : 'lazy'} decoding="async" />
     </a></li>); })}
 </ul>

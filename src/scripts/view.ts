@@ -25,7 +25,7 @@ const show = (i: number) => {
   const bare = box.classList.contains('bare') && z === 1; zoom(false); box.classList.toggle('bare', bare); told.textContent = ''; copier.classList.remove('copied');
   at = (i + links.length) % links.length; const a = links[at], thumb = a.querySelector('img')!;
   img.style.backgroundImage = `url("${thumb.currentSrc || thumb.src}")`; img.removeAttribute('src'); img.src = a.href; img.alt = thumb.alt; img.width = Number(a.dataset.w); img.height = Number(a.dataset.h);
-  q('[data-cap]').textContent = a.dataset.note!; q('[data-count]').textContent = `${at + 1} of ${links.length}`; q('[data-say]').textContent = `${thumb.alt}. Photo ${at + 1} of ${links.length}`;
+  q('[data-cap]').textContent = a.dataset.note!; q('[data-where]').textContent = a.dataset.where ?? ''; q('[data-count]').textContent = `${at + 1} of ${links.length}`; q('[data-say]').textContent = `${thumb.alt}. Photo ${at + 1} of ${links.length}`;
   history.replaceState(null, '', `#${a.dataset.photo}`); warm(at + 1); warm(at - 1);
 };
 const open = (i: number) => { box.classList.remove('bare'); if (!box.open) { box.showModal(); document.documentElement.style.overflow = 'hidden'; } show(i); };

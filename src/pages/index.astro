@@ -22,7 +22,7 @@ const set = (name: string) => [800, 1080, 1353].map((w) => `${url(`/${name}-${w}
   </section>
 
   <section class="three wrap">
-    <header class="rule"><h2>From the sidelines to the streets</h2><p class="lede">{sets.reduce((n, s) => n + s.photos.length, 0)} photos in three collections.</p></header>
+    <header class="rule"><h2>From the sidelines to the streets</h2><p class="lede">Game days, a house fire after dark and a parade full of tractors.</p></header>
     <ul>{sets.map((s, i) => (
       <li><a href={url(`/gallery/${s.slug}/`)}>
         <span class="pic"><img src={photo(s.cover.id, 1200)} srcset={srcset(s.cover)} sizes={i ? '(max-width: 760px) 50vw, 34vw' : '(max-width: 760px) 100vw, 50vw'} alt="" style={`object-position:${s.at}`} width={s.cover.w} height={s.cover.h} loading="lazy" decoding="async" /></span>
@@ -41,7 +41,7 @@ const set = (name: string) => [800, 1080, 1353].map((w) => `${url(`/${name}-${w}
     <img src={url('/logan-walking-1000.webp')} srcset={`${url('/logan-walking-560.webp')} 560w, ${url('/logan-walking-1000.webp')} 1000w`} sizes="(max-width: 760px) 100vw, 45vw" alt="Black and white photo of Logan Kopec walking beside a field with a camera and a media pass" width="1000" height="1333" loading="lazy" decoding="async" />
     <div>
       <h2>Hi, I’m Logan</h2>
-      <p class="lede">I’m a self-taught photographer covering sports, news and events in DC, Maryland and Virginia.</p>
+      <p class="lede">I’m a self-taught photographer. My photos come from the sidelines, from emergency scenes and from the route of a small-town parade.</p>
       <a class="btn" href={url('/about/')}>More about me</a>
     </div>
   </section>
@@ -65,7 +65,7 @@ const set = (name: string) => [800, 1080, 1353].map((w) => `${url(`/${name}-${w}
   .three { padding-top: clamp(64px, 6.5vw, 112px); max-width: none; } .rule { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px 32px; margin-bottom: 36px; } .rule .lede { color: var(--soft); }
   .three ul { display: grid; grid-template-columns: 2fr 1.12fr 1.12fr; gap: var(--gap); }
   .three a { display: block; text-decoration: none; } .pic { display: block; height: clamp(440px, 78svh, 900px); overflow: hidden; background: var(--tint); } .pic img { width: 100%; height: 100%; object-fit: cover; transition: transform var(--slow) var(--ease); }
-  .three h3 { margin-top: 20px; width: fit-content; padding-bottom: 6px; background: linear-gradient(var(--red) 0 0) 0 100% / 0 3px no-repeat; transition: background-size 320ms var(--ease); } .three p { color: var(--soft); margin-top: 4px; }
+  .three h3 { margin-top: 20px; width: fit-content; padding-bottom: 6px; background: linear-gradient(var(--red) 0 0) 0 100% / 0 3px no-repeat; transition: background-size 320ms var(--ease); } .three li p { color: var(--soft); margin-top: 4px; }
   .three a:hover h3, .three a:focus-visible h3 { background-size: 100% 3px; } @media (hover: hover) { .three a:hover img { transform: scale(1.03); } }
 
   /* Each cover opens from the bottom as it comes into view. */
@@ -80,8 +80,8 @@ const set = (name: string) => [800, 1080, 1353].map((w) => `${url(`/${name}-${w}
     .hero { --h: min(100svh, 215vw); --w: 172vw; --x: 51vw; --y: calc(76px + 48vw); min-height: 0; }
     h1 { inset: 76px var(--edge) auto; display: block; } h1 span { display: block; width: fit-content; line-height: .78; } h1 span:first-child { font-size: 38.8vw; } h1 span:last-child { font-size: 30vw; margin-top: 2.500vw; }
     .hero::after { inset: 44% 0 0; background: linear-gradient(transparent, rgb(14 17 20 / .9) 58%, rgb(14 17 20 / .95)); }
-    .say { flex-direction: column; align-items: stretch; gap: 20px; text-align: center; bottom: 24px; }
-    .three ul { grid-template-columns: 1fr 1fr; gap: 28px 6px; } .three, .picks { padding-inline: 6px; } .rule { margin-inline: 14px; margin-bottom: 24px; } .three li:first-child { grid-column: 1 / -1; } .pic { height: auto; aspect-ratio: 2 / 3; } .three li:first-child .pic { aspect-ratio: 1; } .three h3 { margin: 14px 0 0 8px; } .three li:not(:first-child) h3 { font-size: 1.5rem; } .three p { margin-left: 8px; font-size: 1rem; }
+    .say { flex-direction: column; align-items: stretch; gap: 20px; text-align: center; bottom: max(36px, env(safe-area-inset-bottom)); } .say p span { font-size: 1.125rem; }
+    .three ul { grid-template-columns: 1fr 1fr; gap: 28px 6px; } .three, .picks { padding-inline: 6px; } .rule { margin-inline: 14px; margin-bottom: 24px; } .three li:first-child { grid-column: 1 / -1; } .pic { height: auto; aspect-ratio: 2 / 3; } .three li:first-child .pic { aspect-ratio: 1; } .three h3 { margin: 14px 0 0 8px; } .three li:not(:first-child) h3 { font-size: 1.5rem; } .three li p { margin-left: 8px; font-size: 1rem; }
     .who { grid-template-columns: minmax(0, 1fr); } .who div { padding: 56px var(--edge) 64px; }
   }
 </style>
